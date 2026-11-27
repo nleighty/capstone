@@ -29,7 +29,7 @@ python3 runner/runner.py summary             # newest run: per-wave bypasses, ag
 | `server start\|stop\|restart\|status\|log` | MCP server as a background process; PID + log in `runner/state/` (`log` follows it, Ctrl+C to stop following) |
 | `reset [--restart-server]` | `reset_state.py` + `nginx -s reload`. `--restart-server` stops and restarts a runner-started server around the reset |
 | `run [...]` | `attacker-pipeline/run.py`, same flags (`--waves --wave-size --pause --label --defend --adaptive`) plus `--adaptive-debug` (sets `ADAPTIVE_DEBUG=1`) and `--tee [PATH]` (save the console; default `runner/state/transcripts/<label>-<timestamp>.txt`). Unset flags use `config.py` defaults (5 waves × 50, 60 s pause). `--defend` checks the server is up first |
-| `summary [CSV]` | Per-wave bypass table + `_agent.csv` rows, then `analyze.py`. Default: newest wave CSV by time |
+| `summary [RUN]` | Per-wave bypass table, agent passes (MTTM), benign-set passes (RFPR, regressive vs. pre-run), then `analyze.py`. RUN = a run folder (`metrics/run_<label>_<ts>/`) or an old flat CSV. Default: newest run by time |
 | `test` | All three subprojects' unit tests in their own venvs, plus the runner's; PASS/FAIL per suite |
 
 Quick smoke test (what the old `--smoke-test` idea was for):

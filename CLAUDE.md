@@ -111,8 +111,11 @@ over this list.
     left alone for now) specific to this subproject.
 - `attacker-pipeline/` — the offensive pipeline: local Ollama payload mutation (`core/mutate.py`),
   attack firing against the WAF (`core/fire.py`), and the test orchestrator/harness that runs
-  attack waves and writes baseline metrics (`harness/`). Seed payloads live in `payloads/seeds.py`;
-  metrics land in `attacker-pipeline/metrics/` (gitignored CSVs).
+  attack waves and writes baseline metrics (`harness/`). Seed payloads live in `payloads/seeds.py`, the RFPR benign set in
+  `payloads/benign.py`. Since 2026-11-27 each run writes its own folder
+  `attacker-pipeline/metrics/run_<label>_<timestamp>/` (`waves.csv`, `agent.csv`, `rfpr.csv`, `meta.json`;
+  see `harness/run_dir.py`); older runs are flat `run_<id>.csv` files. Metrics data is committed, not
+  gitignored (evaluation data goes in the public repo).
   - `attacker-pipeline/docs/` — sprint summaries, debug notes, and `future-improvements.md`
     (proposed-but-not-yet-built enhancements) specific to this subproject.
 - `mcp-server/` — the defensive MCP server: exposes `read_waf_logs()`, `get_breach_status()`,

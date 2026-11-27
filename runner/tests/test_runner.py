@@ -175,6 +175,40 @@ class Parsers(unittest.TestCase):
             self.assertEqual(runner.latest_metrics_csv(d), newest)
             self.assertIsNone(runner.latest_metrics_csv(os.path.join(d, "empty")))
 
+    def test_latest_csv_includes_run_folders(self):
+        with tempfile.TemporaryDirectory() as d:
+            flat = os.path.join(d, "run_old_20261120_000000.csv")
+            open(flat, "w").close()
+            os.utime(flat, (time.time() - 100,) * 2)
+            os.makedirs(os.path.join(d, "run_new_20261127_000000"))
+            waves = os.path.join(d, "run_new_20261127_000000", "waves.csv")
+            open(waves, "w").close()
+            self.assertEqual(runner.latest_metrics_csv(d), waves)
+
+    def test_run_files_for_folder_waves_csv_and_flat_layout(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = os.path.join(d, "run_x_1")
+            os.makedirs(folder)
+            for given in (folder, os.path.join(folder, "waves.csv")):
+                f = runner.run_files(given)
+                self.assertEqual(f["waves"], os.path.join(folder, "waves.csv"))
+                self.assertEqual(f["agent"], os.path.join(folder, "agent.csv"))
+                self.assertEqual(f["rfpr"], os.path.join(folder, "rfpr.csv"))
+                self.assertEqual(f["meta"], os.path.join(folder, "meta.json"))
+        f = runner.run_files("/m/run_smoke_20261113_104756.csv")
+        self.assertEqual(f["agent"], "/m/run_smoke_20261113_104756_agent.csv")
+
+    def test_rfpr_per_pass_separates_crs_false_positives_from_regressive(self):
+        def row(w, rid, blocked):
+            return {"wave_id": str(w), "request_id": rid, "blocked": str(blocked)}
+        rows = [row(0, "a", True), row(0, "b", False), row(0, "c", False),
+                row(1, "a", True), row(1, "b", True), row(1, "c", False),
+                row(2, "a", False), row(2, "b", False), row(2, "c", False)]
+        pre, w1, w2 = runner.rfpr_per_pass(rows)
+        self.assertEqual((pre["blocked"], pre["regressive"]), (1, 0))  # CRS's own FP
+        self.assertEqual((w1["sent"], w1["blocked"], w1["regressive"]), (3, 2, 1))  # "b" is new
+        self.assertEqual((w2["blocked"], w2["regressive"]), (0, 0))
+
     def test_per_wave_summary(self):
         rows = [
             {"wave_id": "1", "blocked": "True", "matched_rule_id": "949110"},

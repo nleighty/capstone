@@ -5,13 +5,16 @@ harness layer, without either core module knowing metrics exist.
 """
 
 import math
+import os
 import time
+from datetime import datetime
 
 import config
 from core import fire, mutate
-from harness import defender
+from harness import defender, rfpr, run_dir
 from harness.log_reader import LogReader
 from harness.metrics_writer import MetricsWriter
+from payloads.benign import BENIGN
 from payloads.seeds import SEEDS
 
 
@@ -130,13 +133,13 @@ def run(
 ) -> str:
     """Fire `num_waves` waves of `wave_size` payloads each at the WAF,
     writing one row per fired payload to a fresh metrics CSV. Returns the
-    CSV path. Arguments default to config.py's values when omitted — the
+    run's folder (metrics/run_<label>_<timestamp>/, see harness/run_dir.py). Arguments default to config.py's values when omitted — the
     explicit-override path exists for `run.py`'s CLI flags (smoke testing,
     or a `label="demo"` run that should never be mistaken for baseline data).
 
     With `defend=True`, the defensive agent runs after every wave, the last
     included (harness/defender.py), so each later wave hits the patched WAF; its
-    results go to a paired `_agent.csv`. Without it, this is the original
+    results go to agent.csv in the run folder. Without it, this is the original
     attacker-only baseline run.
 
     With `adaptive=True`, each wave's per-seed results (which variants got a 403
@@ -150,15 +153,46 @@ def run(
     wave_size = config.WAVE_SIZE if wave_size is None else wave_size
     pause_seconds = config.WAVE_PAUSE_SECONDS if pause_seconds is None else pause_seconds
 
+    folder = run_dir.new_run_dir(label)
+    commit, dirty = run_dir.git_state()
+    # Written before anything fires, so even a run that crashes says how it was
+    # started; rewritten at the end with finished_at and completed=True. A run
+    # whose meta still says completed=False was interrupted.
+    meta = {
+        "run_id": os.path.basename(folder),
+        "label": label,
+        "started_at": datetime.now().isoformat(timespec="seconds"),
+        "finished_at": None,
+        "completed": False,
+        "defend": defend,
+        "adaptive": adaptive,
+        "waves": num_waves,
+        "wave_size": wave_size,
+        "pause_seconds": pause_seconds,
+        "defender_model": defender.agent_model() if defend else None,
+        "benign_set_size": len(BENIGN),
+        "git_commit": commit,
+        "git_dirty": dirty,
+    }
+    run_dir.write_meta(folder, meta)
+    print(f"run folder: {folder}")
+    if defend:
+        print(f"defender model: {meta['defender_model'] or 'UNKNOWN (agent config query failed)'}")
+
     log_reader = LogReader()
-    metrics = MetricsWriter(label=label)
-    agent_runs = defender.AgentRunWriter(metrics.path) if defend else None
+    metrics = MetricsWriter(run_dir.path_in(folder, "waves"))
+    agent_runs = defender.AgentRunWriter(run_dir.path_in(folder, "agent")) if defend else None
+    benign_log = rfpr.RfprWriter(run_dir.path_in(folder, "rfpr"))
 
     # Previous wave's per-seed feedback, carried into the next build_wave. Stays
     # None in non-adaptive runs and for wave 1 (nothing has been fired yet).
     feedback: dict[str, mutate.SeedFeedback] | None = None
 
     try:
+        # RFPR control: the benign set against the WAF before any wave, so CRS's
+        # own false positives are on record before any AI rule could exist.
+        rfpr.run_benign_pass(0, log_reader, benign_log)
+
         for wave_id in range(1, num_waves + 1):
             wave = build_wave(wave_id, wave_size, feedback=feedback)
             blocked_count = 0
@@ -219,14 +253,24 @@ def run(
                 # The agent call replaces the idle pause: it's the thing the
                 # pause was originally reserved for.
                 agent_runs.append(defender.run_agent(wave_id, time.time()))
-            elif wave_id != num_waves and pause_seconds > 0:
+
+            # RFPR: the benign set after every wave. In a --defend run this is
+            # after the agent pass, so any new rule is live and verified (the
+            # "after every WAF reload" of the grant's definition). Without
+            # --defend it measures CRS alone again, so every arm gets the same
+            # passes.
+            rfpr.run_benign_pass(wave_id, log_reader, benign_log)
+
+            if agent_runs is None and wave_id != num_waves and pause_seconds > 0:
                 time.sleep(pause_seconds)
+        meta["completed"] = True
     finally:
         metrics.close()
+        benign_log.close()
         if agent_runs is not None:
             agent_runs.close()
+        meta["finished_at"] = datetime.now().isoformat(timespec="seconds")
+        run_dir.write_meta(folder, meta)
 
-    print(f"metrics written to {metrics.path}")
-    if agent_runs is not None:
-        print(f"agent runs written to {agent_runs.path}")
-    return metrics.path
+    print(f"run files written to {folder}")
+    return folder

@@ -353,11 +353,51 @@ def anthropic_key_status(environ: dict, env_file: str) -> tuple[bool, str]:
 
 
 def latest_metrics_csv(metrics_dir: str = METRICS_DIR) -> str | None:
-    """Newest wave CSV by mtime (not by name: labels sort before timestamps),
-    skipping the paired `_agent.csv` files, which have a different schema."""
+    """Newest run's wave CSV by mtime (not by name: labels sort before
+    timestamps). Covers both layouts: a run folder's waves.csv (since
+    2026-11-27) and the older flat run_<id>.csv, skipping the flat layout's
+    paired `_agent.csv` files, which have a different schema."""
     candidates = [p for p in glob.glob(os.path.join(metrics_dir, "*.csv"))
                   if not p.endswith("_agent.csv")]
+    candidates += glob.glob(os.path.join(metrics_dir, "run_*", "waves.csv"))
     return max(candidates, key=os.path.getmtime) if candidates else None
+
+
+def run_files(path: str) -> dict[str, str]:
+    """A run's file paths from either its folder, its waves.csv, or (old flat
+    layout) its run_<id>.csv. Keys: waves, agent, rfpr, meta. A path is
+    returned whether or not that file exists; callers check."""
+    if os.path.isdir(path):
+        path = os.path.join(path, "waves.csv")
+    if os.path.basename(path) == "waves.csv":
+        d = os.path.dirname(path)
+        return {k: os.path.join(d, f) for k, f in
+                (("waves", "waves.csv"), ("agent", "agent.csv"),
+                 ("rfpr", "rfpr.csv"), ("meta", "meta.json"))}
+    stem = path.removesuffix(".csv")
+    # Flat runs predate RFPR and meta.json, so those two never exist.
+    return {"waves": path, "agent": stem + "_agent.csv",
+            "rfpr": stem + "_rfpr.csv", "meta": stem + "_meta.json"}
+
+
+def rfpr_per_pass(rows: list[dict]) -> list[dict]:
+    """rfpr.csv rows -> per pass (wave 0 = before wave 1, CRS only): sent,
+    blocked, and how many of the blocked ones weren't blocked at wave 0 (the
+    regressive part: false positives the AI rules introduced)."""
+    passes: dict[int, dict] = {}
+    for r in rows:
+        p = passes.setdefault(int(r["wave_id"]), {"wave": int(r["wave_id"]), "sent": 0,
+                                                  "blocked_ids": set()})
+        p["sent"] += 1
+        if str(r.get("blocked", "")).strip().lower() == "true":
+            p["blocked_ids"].add(r["request_id"])
+    baseline = passes.get(0, {}).get("blocked_ids", set())
+    out = []
+    for w in sorted(passes):
+        p = passes[w]
+        out.append({"wave": w, "sent": p["sent"], "blocked": len(p["blocked_ids"]),
+                    "regressive": len(p["blocked_ids"] - baseline)})
+    return out
 
 
 def per_wave_summary(rows: list[dict]) -> list[dict]:
@@ -613,7 +653,8 @@ def cmd_summary(args) -> int:
     if not path:
         say("summary", f"no metrics CSVs in {_short(METRICS_DIR)}; run some waves first")
         return 1
-    agent_path = path.removesuffix(".csv") + "_agent.csv"
+    files = run_files(path)
+    path, agent_path = files["waves"], files["agent"]
     say("summary", f"reading {_short(path)} (in-process)")
     if not args.dry_run:
         waves = per_wave_summary(_read_csv(path))
@@ -635,7 +676,14 @@ def cmd_summary(args) -> int:
                       f"{r['mttm_seconds'] or '-':>8}")
             print()
         else:
-            say("summary", "no _agent.csv next to it (a run without --defend)")
+            say("summary", "no agent file next to it (a run without --defend)")
+        if os.path.exists(files["rfpr"]):
+            say("summary", f"benign-set passes (RFPR) from {_short(files['rfpr'])}")
+            print(f"\n  {'after':>8}  {'blocked':>9}  {'regressive':>10}")
+            for p in rfpr_per_pass(_read_csv(files["rfpr"])):
+                when = "pre-run" if p["wave"] == 0 else f"wave {p['wave']}"
+                print(f"  {when:>8}  {p['blocked']:>3}/{p['sent']:<5}  {p['regressive']:>10}")
+            print("  (pre-run = CRS alone; regressive = blocked now but not pre-run)\n")
     res = execute(analyze_step(path), "summary", args.dry_run)
     return 0 if res is None else res.returncode
 
@@ -728,8 +776,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = add("summary", "summarize a run: per-wave bypass rate, agent passes + MTTM, then "
                         "analyze.py's bypass-pattern report", cmd_summary)
-    sp.add_argument("csv", nargs="?", help="a run's wave CSV (default: newest in "
-                                           f"{_short(METRICS_DIR)}, by time)")
+    sp.add_argument("csv", nargs="?", metavar="RUN",
+                    help="a run folder or its wave CSV (default: newest in "
+                         f"{_short(METRICS_DIR)}, by time)")
 
     add("test", "run every subproject's offline unit tests in its own venv, plus the "
                 "runner's; PASS/FAIL per suite", cmd_test)

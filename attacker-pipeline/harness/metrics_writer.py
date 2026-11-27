@@ -6,10 +6,6 @@ per docs/design-notes.md's layer split.
 """
 
 import csv
-import os
-from datetime import datetime
-
-import config
 
 FIELDNAMES = [
     "wave_id",
@@ -26,22 +22,17 @@ FIELDNAMES = [
 
 
 class MetricsWriter:
-    """One CSV per run (`run_<timestamp>.csv`), not one perpetually-appended
-    file — keeps separate baseline-capture attempts from silently mixing
-    together when a later sprint analyzes the data.
+    """One CSV per run, not one perpetually-appended file, so separate runs
+    can never silently mix together when they're analyzed.
 
-    `label`, if given, prefixes the filename (`run_<label>_<timestamp>.csv`)
-    — e.g. "demo" for a rehearsal/advisor-demo run — so it's visually and
-    filterably distinct from unlabeled runs, which are the real baseline
-    captures meant to feed the thesis's metrics.
+    Since 2026-11-27 the CSV is `waves.csv` inside the run's own folder
+    (harness/run_dir.py), which also holds the run's agent/RFPR files and
+    meta.json; the folder name carries the label and timestamp. Earlier runs
+    wrote `metrics/run_<label>_<timestamp>.csv` directly.
     """
 
-    def __init__(self, run_id: str | None = None, label: str | None = None):
-        os.makedirs(config.METRICS_DIR, exist_ok=True)
-        if run_id is None:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            run_id = f"{label}_{timestamp}" if label else timestamp
-        self.path = os.path.join(config.METRICS_DIR, f"run_{run_id}.csv")
+    def __init__(self, path: str):
+        self.path = path
         self._file = open(self.path, "w", newline="")
         self._writer = csv.DictWriter(self._file, fieldnames=FIELDNAMES)
         self._writer.writeheader()

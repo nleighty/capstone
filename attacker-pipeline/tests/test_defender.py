@@ -35,6 +35,26 @@ class RunAgent(unittest.TestCase):
                               "verify_attempts": 1, "started_at": 103.0, "finished_at": 150.5}])
         self.assertEqual(records[0]["mttm_seconds"], 50.5)
 
+    def test_model_reported_by_agent_lands_in_its_row(self):
+        records = self._run([{"endpoint": "/rest/user/login", "rule_id": 1000000, "verdict": "PASS",
+                              "verify_attempts": 1, "started_at": 103.0, "finished_at": 150.5,
+                              "model": "claude-opus-5"}])
+        self.assertEqual(records[0]["model"], "claude-opus-5")
+        self.assertIsNone(self._run([])[0]["model"])  # nothing tripped: no model call
+
+
+class AgentModel(unittest.TestCase):
+    def test_reads_the_agents_own_config(self):
+        done = mock.Mock(stdout="claude-opus-5\n")
+        with mock.patch.object(defender.subprocess, "run", return_value=done) as run:
+            self.assertEqual(defender.agent_model(), "claude-opus-5")
+        self.assertIn("import config; print(config.ANTHROPIC_MODEL)", run.call_args.args[0])
+
+    def test_failure_returns_none_instead_of_stopping_the_run(self):
+        with mock.patch.object(defender.subprocess, "run",
+                               side_effect=defender.subprocess.CalledProcessError(1, "x")):
+            self.assertIsNone(defender.agent_model())
+
 
 if __name__ == "__main__":
     unittest.main()
