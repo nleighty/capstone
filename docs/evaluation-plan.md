@@ -123,10 +123,59 @@ on the real arm A data, it reproduces the hand-computed 24.3% ± 1.7.
 - **With n = 5, p can't go below about 0.008** against n = 5 (or about 0.0001 against n = 15), so a
   p-value near those floors is as strong as the design allows.
 
+**3. `runner trials` ✅ (2026-11-28).** `python3 runner/runner.py trials N --label L [run flags]`
+runs one arm unattended: per trial `server stop` → `reset` → `server start` (`--defend` only) →
+`run --tee`. Before the first trial it checks Docker/Ollama/the API key, refuses uncommitted tracked
+changes (`--allow-dirty` overrides), and with `--defend` refuses any defender model but
+`claude-opus-5` (`--expect-model` overrides). Two decisions (student, 2026-11-28):
+- **sudo:** the password is asked once (`sudo -v`) and kept fresh in the background (`sudo -n -v`
+  every 4 min). Before each reset `sudo -n true` is checked; if it has lapsed, the batch stops
+  rather than hang on a prompt. (Not resetting the logs isn't an option: correlation IDs like
+  `w1-sqli-01-3` repeat across trials.) Noted in `SECURITY.md`.
+- **Stop on the first bad trial:** non-zero exit, `meta.json` not `completed`, or any `error:` agent
+  row (e.g. credits exhausted). An agent pass that ran but didn't PASS is a result, not a bad trial.
+  Finished trials are kept; `trials <shortfall>` tops the arm up, since `compare` groups by
+  `meta.json`, not by batch. This makes the Console spend limit a clean stop.
+
+Each batch writes `attacker-pipeline/metrics/batch_<label>_<ts>.json` (command, model, commit, each
+trial's folder/outcome/minutes/transcript, why it stopped), rewritten after every trial, and ends
+with `compare`. No subproject code changed; `check`'s logic was split out so `trials` reuses it.
+Tests: runner 30 → 41.
+
 ## Results
 
 *(filled in as arms complete. Numbers come from `runner compare`. Arm A's bypass rates were first
 computed by hand, and `runner compare` reproduced them.)*
+
+### Dry runs
+
+**Arm B dry run, `run_dryB_20261128_155817` (3 waves × 30, 2026-11-28): metrics come out right.**
+7 min 14 s. `defender model: claude-opus-5` in the transcript, `meta.json`, and `agent.csv`'s `model`
+column. Bypass 8 → 2 → 3 of 30 (27% → 7% → 10%). Agent: wave 1 login tripped → rule 1000000, PASS on
+the 2nd `verify_rule` attempt (the first broke 1 of verify_rule's 12 benign requests and was
+revised), MTTM 70.5 s; wave 2 nothing tripped; wave 3 search tripped → rule 1000001, PASS on the 2nd
+attempt, MTTM 111.4 s. AI-rule 403s: 0, 3, 3 (all rule 1000000). RFPR 0/100 in all 4 passes. No
+`!! RGI check` line: every 403 was 949110 or 1000000. Size 3×30 keeps it out of the arm B group.
+Cost: the two agent passes used 82k and 122k input tokens (≈ 88% cache reads) and 3.8k / 6.7k
+output, about **$0.20 and $0.30** at Opus 5 list prices: roughly $0.5–1.5 per full B trial and
+$8–25 for 15 trials (check against the Console after the first real trials). Expected full B trial:
+~16–22 min (arm A's 19 min includes 4 min of pauses, which `--defend` replaces with agent passes),
+so 15 trials ≈ 4–5.5 h.
+
+**RGI's scope: settled as site-wide (student, 2026-11-28).** RGI counts every endpoint's traffic from
+the wave after the *first* rule anywhere. Here that gave 3 / (3 + 4) = 43%, and 3 of the 4 "bypassed"
+were on `/rest/products/search` before search had its own rule (that came after wave 3). Scoping per
+endpoint was considered, which would give 3 / (3 + 1) = 75%. It was rejected because search *was*
+covered from wave 2: AI rules match `REQUEST_COOKIES|ARGS` on every URL (the endpoint in `msg:` is
+only a label), and `verify_rule` already tests them site-wide. The search misses were ORDER BY
+column-count probes, a technique rule 1000000 (built from login's tautologies) doesn't cover on
+*any* endpoint. That's a real generality gap, not a scoping error. Per-endpoint RGIs would also rest
+on 1–4 payloads each. So the headline stays one site-wide number per trial (mean ± SD across
+trials), and `metrics.py` now adds a breakdown of the AI-rule blocks: **own endpoint** (the endpoint
+`agent.csv` lists for that rule) vs **cross-endpoint**. `compare` shows it as "RGI cross" (the
+cross-endpoint share), descriptive only and not tested, to keep the number of p-values down. This dry
+run: own 3, cross 0. The seeds differ per endpoint (login gets tautologies, search gets probes), so
+cross-endpoint transfer means the same *technique* showing up on another endpoint.
 
 ### Arm A — fixed attacker, CRS only (complete 2026-11-28)
 

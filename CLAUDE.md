@@ -26,7 +26,9 @@ AI-driven attacker and an AI-driven defender:
   Bypass Decay Rate (α, across attack waves of 50 payloads), Rule Generality Index (RGI — does a
   rule generalize to unseen variants, not just the one it was written for; **redefined 2026-11-13** as
   the AI rules' *added value over CRS*: share of unseen later-wave variants blocked by an AI rule
-  (ID ≥ 1000000) that CRS let through — see `docs/post-review-fixes.md`, live-check result), and Regressive False
+  (ID ≥ 1000000) that CRS let through — see `docs/post-review-fixes.md`, live-check result;
+  scoped **site-wide**, since AI rules match on every URL, with an own- vs cross-endpoint breakdown —
+  decided 2026-11-28, see `docs/evaluation-plan.md`, Dry runs), and Regressive False
   Positive Rate (RFPR, target 0% — patches must not break benign traffic).
 
 Everything runs local/containerized (WSL2 host), zero budget, LLM-agnostic by design (defensive
@@ -145,8 +147,8 @@ over this list.
       Sprint 4.5 advisor demo walks through).
 - `runner/` — the runner CLI (`runner.py`, built 2026-11-20, plan item 3 in
   `docs/post-review-fixes.md`): one standard-library-only front end for the whole system (`up`/`down`,
-  `check`, `server start|stop|restart|status|log`, `reset`, `run`, `summary`, `metrics`, `compare`, `test`,
-  plus `--dry-run`). The evaluation metrics math itself lives in `attacker-pipeline/harness/metrics.py`
+  `check`, `server start|stop|restart|status|log`, `reset`, `run`, `summary`, `metrics`, `compare`, `trials`
+  (unattended N-trial batches, writes `metrics/batch_*.json`), `test`, plus `--dry-run`). The evaluation metrics math itself lives in `attacker-pipeline/harness/metrics.py`
   (CLI: `attacker-pipeline/metrics.py`); the runner only calls it.
   Prints every underlying shell command before running it, and calls each subproject's own venv
   Python without changing any subproject. `runner/state/` (gitignored) holds the background MCP

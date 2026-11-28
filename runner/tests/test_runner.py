@@ -7,6 +7,7 @@ that --dry-run never calls subprocess. Run from runner/:
 """
 
 import io
+import json
 import os
 import tempfile
 import time
@@ -211,7 +212,7 @@ class CliAndDryRun(unittest.TestCase):
                      ["server", "start"], ["server", "status"], ["test"],
                      ["run", "--defend", "--adaptive", "--tee"], ["compare"],
                      ["compare", "--runs", "/a"], ["metrics", "/m/run_x"],
-                     ["summary", "/m/run_x"]):
+                     ["summary", "/m/run_x"], ["trials", "3", "--label", "x", "--defend"]):
             rc, _ = self._main(argv + ["--dry-run"])
             self.assertEqual(rc, 0, argv)
 
@@ -238,6 +239,181 @@ class CliAndDryRun(unittest.TestCase):
             ["run", "--waves", "1", "--wave-size", "5", "--pause", "0", "--label", "x", "--tee"])
         self.assertEqual((a.waves, a.wave_size, a.pause, a.label, a.tee), (1, 5, 0, "x", ""))
         self.assertIsNone(runner.build_parser().parse_args(["run"]).tee)
+
+
+class Trials(unittest.TestCase):
+    """`trials`: judging a trial, the per-trial order, stop-on-first-bad, and
+    the batch record. Nothing real runs; the steps are faked."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.mdir = self.tmp.name
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _run_folder(self, name, completed=True, verdicts=None):
+        path = os.path.join(self.mdir, name)
+        os.makedirs(path)
+        with open(os.path.join(path, "meta.json"), "w") as f:
+            json.dump({"completed": completed}, f)
+        if verdicts is not None:
+            with open(os.path.join(path, "agent.csv"), "w") as f:
+                f.write("wave_id,verdict\n" + "".join(f"{i},{v}\n" for i, v in enumerate(verdicts)))
+        return name
+
+    def _judge(self, rc, before, after):
+        return runner.judge_trial(rc, set(before), set(after), metrics_dir=self.mdir)
+
+    def test_good_trial_including_a_real_not_pass_verdict(self):
+        f = self._run_folder("run_armB_1", verdicts=["PASS", "nothing tripped", "FAIL: 1 benign"])
+        self.assertEqual(self._judge(0, [], [f]), (f, None))
+
+    def test_bad_trials(self):
+        ok = self._run_folder("run_ok")
+        incomplete = self._run_folder("run_inc", completed=False)
+        errored = self._run_folder("run_err", verdicts=["PASS", "error: credit balance too low"])
+        self.assertIn("exited with code 1", self._judge(1, [], [ok])[1])
+        self.assertIn("found 0", self._judge(0, [ok], [ok])[1])
+        self.assertIn("found 2", self._judge(0, [], [ok, incomplete])[1])
+        self.assertIn("not marked completed", self._judge(0, [], [incomplete])[1])
+        folder, why = self._judge(0, [], [errored])
+        self.assertEqual(folder, errored)
+        self.assertIn("1 agent pass(es) errored", why)
+        self.assertIn("credit balance", why)
+
+    def test_missing_meta_is_bad(self):
+        os.makedirs(os.path.join(self.mdir, "run_nometa"))
+        self.assertIn("meta.json", self._judge(0, [], ["run_nometa"])[1])
+
+    def test_run_folders_ignores_files_and_other_dirs(self):
+        self._run_folder("run_a")
+        os.makedirs(os.path.join(self.mdir, "other"))
+        open(os.path.join(self.mdir, "run_old.csv"), "w").close()
+        open(os.path.join(self.mdir, "batch_x.json"), "w").close()
+        self.assertEqual(runner.run_folders(self.mdir), {"run_a"})
+
+    def _args(self, **kw):
+        a = runner.build_parser().parse_args(["trials", "2", "--label", "t"] +
+                                             (["--defend"] if kw.pop("defend", True) else []))
+        a.dry_run = False
+        for k, v in kw.items():
+            setattr(a, k, v)
+        return a
+
+    def _one_trial(self, args, sudo_ok=True, run_rc=0):
+        events = []
+        new = self._run_folder("run_t_new")
+        listings = iter([set(), {new}])
+
+        def fake_execute(step, tag, dry_run, capture=False, check=False):
+            events.append(step.argv[1] if "python" in step.argv[0] else step.argv[0])
+            return mock.Mock(returncode=run_rc if "run.py" in step.argv else 0)
+
+        with mock.patch.object(runner, "server_stop", side_effect=lambda a: events.append("stop") or 0), \
+                mock.patch.object(runner, "server_start", side_effect=lambda a: events.append("start") or 0), \
+                mock.patch.object(runner, "sudo_still_valid", side_effect=lambda: events.append("sudo?") or sudo_ok), \
+                mock.patch.object(runner, "execute", side_effect=fake_execute), \
+                mock.patch.object(runner, "run_folders", side_effect=lambda *a: next(listings)), \
+                mock.patch.object(runner, "judge_trial",  # the real one, pointed at the temp dir
+                                  side_effect=lambda rc, b, a: JUDGE(rc, b, a, metrics_dir=self.mdir)), \
+                redirect_stdout(io.StringIO()):
+            rec = runner.run_one_trial(args, 1, 2)
+        return events, rec
+
+    def test_trial_order_stop_sudo_reset_start_run(self):
+        events, rec = self._one_trial(self._args())
+        self.assertEqual(events, ["stop", "sudo?", "reset_state.py", "docker", "start", "run.py"])
+        self.assertTrue(rec["ok"], rec)
+        self.assertEqual(rec["folder"], "run_t_new")
+        self.assertTrue(rec["transcript"].startswith("runner/state/transcripts/t-"))
+
+    def test_undefended_trial_never_starts_the_server(self):
+        events, _ = self._one_trial(self._args(defend=False))
+        self.assertNotIn("start", events)
+
+    def test_expired_sudo_stops_before_reset(self):
+        events, rec = self._one_trial(self._args(), sudo_ok=False)
+        self.assertEqual(events, ["stop", "sudo?"])
+        self.assertFalse(rec["ok"])
+        self.assertIn("sudo", rec["reason"])
+
+    def _batch(self, outcomes, count=3):
+        args = self._args()
+        args.count = count
+        calls = []
+
+        def trial(a, n, total):
+            calls.append(n)
+            ok = outcomes[n - 1]
+            return {"trial": n, "folder": f"run_t_{n}", "ok": ok,
+                    "reason": None if ok else "run.py exited with code 1", "transcript": None,
+                    "started_at": "s", "finished_at": "f", "minutes": 1.0}
+
+        with mock.patch.object(runner, "trials_preflight",
+                               return_value=(True, {"defender_model": "m", "git_commit": "abc",
+                                                    "git_dirty": False})), \
+                mock.patch.object(runner, "run_one_trial", side_effect=trial), \
+                mock.patch.object(runner, "SudoKeepAlive"), \
+                mock.patch.object(runner, "execute") as ex, \
+                mock.patch.object(runner, "METRICS_DIR", self.mdir), \
+                redirect_stdout(io.StringIO()) as out:
+            with mock.patch.object(runner, "batch_path",
+                                   side_effect=lambda label: os.path.join(self.mdir, "batch_t.json")):
+                rc = runner.cmd_trials(args)
+        with open(os.path.join(self.mdir, "batch_t.json")) as f:
+            record = json.load(f)
+        return rc, calls, record, ex, out.getvalue()
+
+    def test_batch_stops_on_first_bad_trial_and_records_it(self):
+        rc, calls, record, ex, out = self._batch([True, False, True])
+        self.assertEqual((rc, calls), (1, [1, 2]))
+        self.assertEqual(record["stopped_because"], "trial 2: run.py exited with code 1")
+        self.assertEqual([t["ok"] for t in record["trials"]], [True, False])
+        self.assertEqual((record["requested"], record["defender_model"], record["git_commit"]),
+                         (3, "m", "abc"))
+        self.assertIsNotNone(record["finished_at"])
+        self.assertIn("runner.py trials 2 with the same options", out)
+        self.assertIn("--compare", ex.call_args.args[0].argv)  # compare still runs at the end
+
+    def test_full_batch_succeeds(self):
+        rc, calls, record, _, _ = self._batch([True, True, True])
+        self.assertEqual((rc, calls, record["stopped_because"]), (0, [1, 2, 3], None))
+
+    def test_preflight_refuses_wrong_model_and_dirty_tree(self):
+        def fake_execute(step, tag, dry_run, capture=False, check=False):
+            out = {"rev-parse": "abc1234\n", "status": " M attacker-pipeline/core/fire.py\n"}
+            for k, v in out.items():
+                if k in step.argv:
+                    return mock.Mock(returncode=0, stdout=v)
+            if "-c" in step.argv:
+                return mock.Mock(returncode=0, stdout="claude-other\n")
+            return mock.Mock(returncode=0, stdout="")
+
+        for allow_dirty, expect_ok in ((False, False), (True, False)):
+            args = self._args(allow_dirty=allow_dirty)
+            with mock.patch.object(runner, "readiness", return_value=[]), \
+                    mock.patch.object(runner, "mcp_is_up", return_value=False), \
+                    mock.patch.object(runner, "execute", side_effect=fake_execute) as ex, \
+                    redirect_stdout(io.StringIO()) as out:
+                ok, facts = runner.trials_preflight(args)
+            self.assertEqual(ok, expect_ok)
+            self.assertEqual((facts["git_commit"], facts["git_dirty"], facts["defender_model"]),
+                             ("abc1234", True, "claude-other"))
+            self.assertIn("expected claude-opus-5", out.getvalue())
+            self.assertEqual("uncommitted" in out.getvalue(), not allow_dirty)
+            # never asks for the sudo password when it isn't going to start
+            self.assertFalse(any(c.args[0].argv[:2] == ["sudo", "-v"] for c in ex.call_args_list))
+
+    def test_batch_file_written_atomically(self):
+        path = os.path.join(self.mdir, "sub", "batch_x.json")
+        runner.write_batch(path, {"a": 1})
+        with open(path) as f:
+            self.assertEqual(json.load(f), {"a": 1})
+        self.assertEqual(os.listdir(os.path.dirname(path)), ["batch_x.json"])
+
+
+JUDGE = runner.judge_trial
 
 
 if __name__ == "__main__":

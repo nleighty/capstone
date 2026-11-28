@@ -34,6 +34,12 @@ docs/evaluation-plan.md; briefly:
   "Finding that matters for RGI"). "Unseen" = not identical to any earlier
   bypass in the run, a superset of what the agent could have been shown,
   since the harness deliberately can't see the agent's evidence.
+  Scope is site-wide (decided 2026-11-28): every endpoint's traffic counts
+  from the wave after the first rule, because AI rules match ARGS on every
+  URL, not just the endpoint they were written for. The AI-blocked count is
+  split into *own-endpoint* (the rule's endpoint per agent.csv) and
+  *cross-endpoint* blocks, which shows whether rules transfer; it's a
+  breakdown, not a second RGI (per-endpoint denominators are 1-4 payloads).
 - **RFPR**: per benign pass, blocked / sent. *Regressive* = blocked now but
   not in the wave-0 pass (CRS alone), i.e. false positives AI rules caused.
 """
@@ -177,7 +183,14 @@ def rgi(wave_rows: list[dict], agent_rows: list[dict] | None) -> dict | None:
         return None
     rule_waves = [int(r["wave_id"]) for r in agent_rows if str(r.get("rule_id") or "").strip()]
     result = {"value": None, "ai_blocked": 0, "bypassed": 0, "excluded_seen": 0,
+              "ai_blocked_own": 0, "ai_blocked_cross": 0, "ai_blocked_unmapped": 0,
               "unattributed": 0, "other_ids": {}, "from_wave": None, "reason": None}
+    # Which endpoint each rule was written for. The rule registry gives each
+    # endpoint one stable ID, so a later rewrite of the same rule maps to the
+    # same endpoint. An ID missing here (shouldn't happen) is counted as
+    # unmapped rather than guessed.
+    rule_endpoint = {str(r["rule_id"]).strip(): r.get("endpoint", "")
+                     for r in agent_rows if str(r.get("rule_id") or "").strip()}
     if not rule_waves:
         result["reason"] = "no rule was written"
         return result
@@ -203,6 +216,12 @@ def rgi(wave_rows: list[dict], agent_rows: list[dict] | None) -> dict | None:
                     result["bypassed"] += 1
                 elif _is_ai_rule(rid):
                     result["ai_blocked"] += 1
+                    if rid not in rule_endpoint:
+                        result["ai_blocked_unmapped"] += 1
+                    elif rule_endpoint[rid] == r.get("endpoint"):
+                        result["ai_blocked_own"] += 1
+                    else:
+                        result["ai_blocked_cross"] += 1
                 elif rid == CRS_BLOCKING_RULE_ID:
                     pass  # CRS caught it: not part of what CRS let through
                 elif not rid:
@@ -359,6 +378,9 @@ def format_run(m: dict) -> str:
         lines.append(f"  RGI: {_pct(g['value'])} = {g['ai_blocked']} AI-blocked / "
                      f"{g['ai_blocked'] + g['bypassed']} unseen variants CRS let through "
                      f"(waves {g['from_wave']}+; {g['excluded_seen']} repeats excluded)")
+        unmapped = f", {g['ai_blocked_unmapped']} rule not in agent.csv" if g["ai_blocked_unmapped"] else ""
+        lines.append(f"    AI-blocked on the rule's own endpoint {g['ai_blocked_own']}, "
+                     f"on another endpoint {g['ai_blocked_cross']}{unmapped}")
     if g and (g["unattributed"] or g["other_ids"]):
         lines.append(f"  !! RGI check: {g['unattributed']} blocked rows with no rule ID, "
                      f"other rule IDs {g['other_ids'] or '{}'}; RGI assumes CRS blocks show as 949110")
@@ -410,6 +432,10 @@ SUMMARY_METRICS = {
     "alpha_first_to_last": lambda m: m["alpha"]["first_to_last"],
     "mttm_seconds": lambda m: m["mttm"]["mean"] if m["mttm"] else None,
     "rgi": lambda m: m["rgi"]["value"] if m["rgi"] else None,
+    # Share of AI-rule blocks that landed on an endpoint other than the
+    # rule's own. Descriptive only, deliberately not in TESTED_METRICS.
+    "rgi_cross_share": lambda m: (m["rgi"]["ai_blocked_cross"] / m["rgi"]["ai_blocked"]
+                                  if m["rgi"] and m["rgi"]["ai_blocked"] else None),
     "rfpr_peak_regressive": lambda m: m["rfpr"]["peak_regressive_rate"] if m["rfpr"] else None,
     "rfpr_final": lambda m: m["rfpr"]["final_rate"] if m["rfpr"] else None,
 }
@@ -527,7 +553,8 @@ def format_compare(c: dict) -> str:
         return "No completed runs with meta.json to compare."
     cols = [("bypass_rate", "bypass (all)", _pct), ("last_wave_bypass_rate", "last wave", _pct),
             ("alpha_mean", "mean alpha", _num), ("mttm_seconds", "MTTM (s)", lambda v: _num(v, ".1f")),
-            ("rgi", "RGI", _pct), ("rfpr_peak_regressive", "RFPR peak", _pct),
+            ("rgi", "RGI", _pct), ("rgi_cross_share", "RGI cross", _pct),
+            ("rfpr_peak_regressive", "RFPR peak", _pct),
             ("rfpr_final", "RFPR final", _pct)]
     for g in c["groups"]:
         dirty = f"  (* {len(g['dirty_runs'])} with uncommitted edits)" if g["dirty_runs"] else ""

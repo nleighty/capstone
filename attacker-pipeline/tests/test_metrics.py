@@ -15,16 +15,16 @@ from harness import defender, metrics_writer, rfpr
 AGENT_FIELDS = defender.FIELDNAMES
 
 
-def wrow(wave, payload, blocked, rule=""):
+def wrow(wave, payload, blocked, rule="", endpoint="/rest/user/login"):
     """One waves.csv row (only the columns the metrics read are filled)."""
     return {"wave_id": wave, "payload_id": f"w{wave}-x", "attack_type": "sqli", "seed_payload": "s",
-            "mutated_payload": payload, "endpoint": "/rest/user/login",
+            "mutated_payload": payload, "endpoint": endpoint,
             "status_code": 403 if blocked else 401, "blocked": blocked, "matched_rule_id": rule,
             "timestamp": "t"}
 
 
-def arow(wave, verdict, rule_id="", mttm=""):
-    return {"wave_id": wave, "endpoint": "/rest/user/login", "rule_id": rule_id, "verdict": verdict,
+def arow(wave, verdict, rule_id="", mttm="", endpoint="/rest/user/login"):
+    return {"wave_id": wave, "endpoint": endpoint, "rule_id": rule_id, "verdict": verdict,
             "verify_attempts": 1, "wave_ended_at": 0, "started_at": "", "finished_at": "",
             "mttm_seconds": mttm, "model": ""}
 
@@ -125,6 +125,23 @@ class Rgi(unittest.TestCase):
         self.assertAlmostEqual(g["value"], 2 / 3)
         self.assertEqual((g["excluded_seen"], g["unattributed"], g["other_ids"], g["from_wave"]),
                          (2, 1, {"942100": 1}, 2))
+        # 1000000 blocked on its own endpoint; 1000001 never appears in agent.csv.
+        self.assertEqual((g["ai_blocked_own"], g["ai_blocked_cross"], g["ai_blocked_unmapped"]), (1, 0, 1))
+
+    def test_site_wide_scope_and_own_vs_cross_split(self):
+        # A login rule (wave 1) is live everywhere, so search traffic from
+        # wave 2 counts even before search has a rule of its own.
+        waves = [wrow(1, "a", False),
+                 wrow(2, "b", True, "1000000"),                            # own endpoint
+                 wrow(2, "c", True, "1000000", "/rest/products/search"),   # transferred
+                 wrow(2, "d", False, "", "/rest/products/search"),         # missed: counts
+                 wrow(3, "e", True, "1000001", "/rest/products/search")]   # search's own rule
+        agent = [arow(1, "PASS", 1000000, "50"),
+                 arow(2, "PASS", 1000001, "60", "/rest/products/search")]
+        g = metrics.rgi(waves, agent)
+        self.assertEqual((g["ai_blocked"], g["bypassed"], g["from_wave"]), (3, 1, 2))
+        self.assertAlmostEqual(g["value"], 3 / 4)
+        self.assertEqual((g["ai_blocked_own"], g["ai_blocked_cross"], g["ai_blocked_unmapped"]), (2, 1, 0))
 
     def test_only_waves_after_the_first_rule_count(self):
         g = metrics.rgi(self.WAVES, [arow(1, "nothing tripped"), arow(2, "PASS", 1000000, "50")])
