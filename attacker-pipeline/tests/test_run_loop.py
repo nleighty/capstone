@@ -73,7 +73,7 @@ class RunLoop(unittest.TestCase):
         self.assertEqual(self.events, [("rfpr", 0), ("wave", 1), ("agent", 1), ("rfpr", 1),
                                        ("wave", 2), ("agent", 2), ("rfpr", 2)])
         self.assertTrue(os.path.basename(folder).startswith("run_t_"))
-        self.assertEqual(sorted(os.listdir(folder)), ["agent.csv", "meta.json", "rfpr.csv", "waves.csv"])
+        self.assertEqual(sorted(os.listdir(folder)), ["agent.csv", "meta.json", "metrics.json", "rfpr.csv", "waves.csv"])
         meta = self._meta(folder)
         self.assertEqual((meta["defend"], meta["adaptive"], meta["waves"], meta["wave_size"]),
                          (True, False, 2, 3))
@@ -92,6 +92,19 @@ class RunLoop(unittest.TestCase):
         self.assertEqual((meta["defend"], meta["defender_model"]), (False, None))
         with open(run_dir.path_in(folder, "waves")) as f:
             self.assertEqual(len(f.read().strip().splitlines()), 1 + 2 * 3)
+
+    def test_finished_run_gets_metrics_json(self):
+        folder = orchestrator.run(num_waves=2, wave_size=3, pause_seconds=0, defend=True)
+        with open(run_dir.path_in(folder, "metrics")) as f:
+            m = json.load(f)
+        self.assertEqual((m["arm"], m["sent"]), ("B", 6))
+
+    def test_metrics_failure_never_loses_the_run(self):
+        with mock.patch.object(orchestrator.metrics, "compute", side_effect=KeyError("boom")):
+            folder = orchestrator.run(num_waves=1, wave_size=3, pause_seconds=0)
+        self.assertTrue(self._meta(folder)["completed"])
+        self.assertTrue(os.path.exists(run_dir.path_in(folder, "waves")))
+        self.assertFalse(os.path.exists(run_dir.path_in(folder, "metrics")))
 
     def test_crashed_run_leaves_meta_marked_incomplete(self):
         with mock.patch.object(orchestrator.fire, "send_payload", side_effect=ConnectionError("waf down")):

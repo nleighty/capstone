@@ -145,7 +145,9 @@ over this list.
       Sprint 4.5 advisor demo walks through).
 - `runner/` — the runner CLI (`runner.py`, built 2026-11-20, plan item 3 in
   `docs/post-review-fixes.md`): one standard-library-only front end for the whole system (`up`/`down`,
-  `check`, `server start|stop|restart|status|log`, `reset`, `run`, `summary`, `test`, plus `--dry-run`).
+  `check`, `server start|stop|restart|status|log`, `reset`, `run`, `summary`, `metrics`, `compare`, `test`,
+  plus `--dry-run`). The evaluation metrics math itself lives in `attacker-pipeline/harness/metrics.py`
+  (CLI: `attacker-pipeline/metrics.py`); the runner only calls it.
   Prints every underlying shell command before running it, and calls each subproject's own venv
   Python without changing any subproject. `runner/state/` (gitignored) holds the background MCP
   server's PID/log and `run --tee` transcripts.

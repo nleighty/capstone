@@ -113,6 +113,17 @@ class OtherCommands(unittest.TestCase):
             self.assertEqual(step.argv[1:], ["-m", "unittest", "discover", "-s", "tests", "-t", "."])
         self.assertEqual(steps[3][1].argv[0], "python3")
 
+    def test_metrics_step_runs_metrics_py_in_attacker_venv(self):
+        step = runner.metrics_step("/m/run_x")
+        self.assertEqual(step.argv, [os.path.join(runner.ATTACKER_DIR, ".venv/bin/python"),
+                                     "metrics.py", "/m/run_x"])
+        self.assertEqual(step.cwd, runner.ATTACKER_DIR)
+
+    def test_compare_step_all_runs_or_explicit_list(self):
+        self.assertEqual(runner.compare_step().argv[1:], ["metrics.py", "--compare"])
+        self.assertEqual(runner.compare_step(["/a", "/b"]).argv[1:],
+                         ["metrics.py", "--compare", "--runs", "/a", "/b"])
+
     def test_analyze_step_passes_explicit_csv(self):
         step = runner.analyze_step("/x/run_a.csv")
         self.assertEqual(step.argv[1:], ["analyze.py", "/x/run_a.csv"])
@@ -185,42 +196,6 @@ class Parsers(unittest.TestCase):
             open(waves, "w").close()
             self.assertEqual(runner.latest_metrics_csv(d), waves)
 
-    def test_run_files_for_folder_waves_csv_and_flat_layout(self):
-        with tempfile.TemporaryDirectory() as d:
-            folder = os.path.join(d, "run_x_1")
-            os.makedirs(folder)
-            for given in (folder, os.path.join(folder, "waves.csv")):
-                f = runner.run_files(given)
-                self.assertEqual(f["waves"], os.path.join(folder, "waves.csv"))
-                self.assertEqual(f["agent"], os.path.join(folder, "agent.csv"))
-                self.assertEqual(f["rfpr"], os.path.join(folder, "rfpr.csv"))
-                self.assertEqual(f["meta"], os.path.join(folder, "meta.json"))
-        f = runner.run_files("/m/run_smoke_20261113_104756.csv")
-        self.assertEqual(f["agent"], "/m/run_smoke_20261113_104756_agent.csv")
-
-    def test_rfpr_per_pass_separates_crs_false_positives_from_regressive(self):
-        def row(w, rid, blocked):
-            return {"wave_id": str(w), "request_id": rid, "blocked": str(blocked)}
-        rows = [row(0, "a", True), row(0, "b", False), row(0, "c", False),
-                row(1, "a", True), row(1, "b", True), row(1, "c", False),
-                row(2, "a", False), row(2, "b", False), row(2, "c", False)]
-        pre, w1, w2 = runner.rfpr_per_pass(rows)
-        self.assertEqual((pre["blocked"], pre["regressive"]), (1, 0))  # CRS's own FP
-        self.assertEqual((w1["sent"], w1["blocked"], w1["regressive"]), (3, 2, 1))  # "b" is new
-        self.assertEqual((w2["blocked"], w2["regressive"]), (0, 0))
-
-    def test_per_wave_summary(self):
-        rows = [
-            {"wave_id": "1", "blocked": "True", "matched_rule_id": "949110"},
-            {"wave_id": "1", "blocked": "False", "matched_rule_id": ""},
-            {"wave_id": "2", "blocked": "True", "matched_rule_id": "1000000"},
-            {"wave_id": "2", "blocked": "True", "matched_rule_id": "949110"},
-        ]
-        w1, w2 = runner.per_wave_summary(rows)
-        self.assertEqual((w1["total"], w1["bypassed"], w1["ai_rule_403s"]), (2, 1, 0))
-        self.assertEqual((w2["bypassed"], w2["ai_rule_403s"], w2["bypass_rate"]), (0, 1, 0.0))
-
-
 class CliAndDryRun(unittest.TestCase):
     def _main(self, argv):
         buf = io.StringIO()
@@ -234,7 +209,9 @@ class CliAndDryRun(unittest.TestCase):
     def test_dry_run_never_executes_anything(self):
         for argv in (["up"], ["down"], ["check"], ["reset"], ["reset", "--restart-server"],
                      ["server", "start"], ["server", "status"], ["test"],
-                     ["run", "--defend", "--adaptive", "--tee"]):
+                     ["run", "--defend", "--adaptive", "--tee"], ["compare"],
+                     ["compare", "--runs", "/a"], ["metrics", "/m/run_x"],
+                     ["summary", "/m/run_x"]):
             rc, _ = self._main(argv + ["--dry-run"])
             self.assertEqual(rc, 0, argv)
 
@@ -251,6 +228,10 @@ class CliAndDryRun(unittest.TestCase):
         _, out = self._main(["run", "--defend", "--adaptive", "--dry-run"])
         self.assertIn("curl -s -m 3 -o /dev/null", out)
         self.assertIn(".venv/bin/python run.py --defend --adaptive", out)
+
+    def test_dry_run_summary_shows_metrics_then_analyze(self):
+        _, out = self._main(["summary", "/m/run_x", "--dry-run"])
+        self.assertLess(out.index("metrics.py /m/run_x"), out.index("analyze.py /m/run_x"))
 
     def test_parser_passes_run_options(self):
         a = runner.build_parser().parse_args(

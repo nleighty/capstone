@@ -11,7 +11,7 @@ from datetime import datetime
 
 import config
 from core import fire, mutate
-from harness import defender, rfpr, run_dir
+from harness import defender, metrics, rfpr, run_dir
 from harness.log_reader import LogReader
 from harness.metrics_writer import MetricsWriter
 from payloads.benign import BENIGN
@@ -273,4 +273,20 @@ def run(
         run_dir.write_meta(folder, meta)
 
     print(f"run files written to {folder}")
+    _report_metrics(folder)
     return folder
+
+
+def _report_metrics(folder: str) -> None:
+    """Print the run's MTTM/alpha/RGI/RFPR table and save metrics.json. A bug
+    in the metrics code must never cost a finished run its data (the CSVs are
+    already closed by now), so any error is reported and swallowed; the
+    numbers can always be recomputed with `metrics.py <folder>`."""
+    try:
+        m = metrics.compute(folder)
+        print()
+        print(metrics.format_run(m))
+        metrics.write_metrics(folder, m)
+    except Exception as exc:  # noqa: BLE001 - deliberately broad, see docstring
+        print(f"WARNING: metrics could not be computed ({type(exc).__name__}: {exc}); "
+              f"the run's data is intact. Retry with: python metrics.py {folder}")

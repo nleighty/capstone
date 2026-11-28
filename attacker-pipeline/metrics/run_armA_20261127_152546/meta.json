@@ -1,0 +1,16 @@
+{
+  "run_id": "run_armA_20261127_152546",
+  "label": "armA",
+  "started_at": "2026-11-27T15:25:47",
+  "finished_at": "2026-11-27T15:45:26",
+  "completed": true,
+  "defend": false,
+  "adaptive": false,
+  "waves": 5,
+  "wave_size": 50,
+  "pause_seconds": 60,
+  "defender_model": null,
+  "benign_set_size": 100,
+  "git_commit": "ad1cf39",
+  "git_dirty": false
+}

@@ -25,7 +25,6 @@ Usage: python3 runner/runner.py --help
 from __future__ import annotations
 
 import argparse
-import csv
 import glob
 import json
 import os
@@ -74,10 +73,6 @@ CONTAINERS = ("waf", "juice-shop")  # container_name values in docker-compose.ym
 # Subprojects whose unit tests `test` runs, in the order it runs them.
 TEST_SUITES = (("mcp-server", MCP_DIR), ("defensive-agent", AGENT_DIR),
                ("attacker-pipeline", ATTACKER_DIR))
-
-# Custom (AI-written) rule IDs start here; mirrors CUSTOM_RULE_ID_MIN in
-# mcp-server/config.py. Used only by `summary` to attribute 403s.
-AI_RULE_ID_MIN = 1000000
 
 SERVER_START_TIMEOUT = 20  # seconds to wait for the MCP port after `server start`
 SERVER_STOP_TIMEOUT = 10
@@ -311,6 +306,23 @@ def analyze_step(csv_path: str) -> Step:
                       ATTACKER_DIR, ["analyze.py", csv_path])
 
 
+def metrics_step(run_path: str) -> Step:
+    """One run's MTTM / alpha / RGI / RFPR (attacker-pipeline/metrics.py, which
+    also rewrites the run's metrics.json). The math lives there, not here, so
+    the runner and the end-of-run table can never disagree."""
+    return _venv_step("evaluation metrics for one run (attacker-pipeline/metrics.py)",
+                      ATTACKER_DIR, ["metrics.py", run_path])
+
+
+def compare_step(runs: list[str] | None = None) -> Step:
+    """Group completed runs into arms by their meta.json and compare them."""
+    args = ["metrics.py", "--compare"]
+    if runs:
+        args += ["--runs", *runs]
+    return _venv_step("compare arms: mean +- SD per metric, Mann-Whitney U between arms "
+                      "(attacker-pipeline/metrics.py)", ATTACKER_DIR, args)
+
+
 # --- Pure helpers used by check / summary -------------------------------------
 
 def parse_docker_inspect(stdout: str) -> dict[str, str]:
@@ -361,69 +373,6 @@ def latest_metrics_csv(metrics_dir: str = METRICS_DIR) -> str | None:
                   if not p.endswith("_agent.csv")]
     candidates += glob.glob(os.path.join(metrics_dir, "run_*", "waves.csv"))
     return max(candidates, key=os.path.getmtime) if candidates else None
-
-
-def run_files(path: str) -> dict[str, str]:
-    """A run's file paths from either its folder, its waves.csv, or (old flat
-    layout) its run_<id>.csv. Keys: waves, agent, rfpr, meta. A path is
-    returned whether or not that file exists; callers check."""
-    if os.path.isdir(path):
-        path = os.path.join(path, "waves.csv")
-    if os.path.basename(path) == "waves.csv":
-        d = os.path.dirname(path)
-        return {k: os.path.join(d, f) for k, f in
-                (("waves", "waves.csv"), ("agent", "agent.csv"),
-                 ("rfpr", "rfpr.csv"), ("meta", "meta.json"))}
-    stem = path.removesuffix(".csv")
-    # Flat runs predate RFPR and meta.json, so those two never exist.
-    return {"waves": path, "agent": stem + "_agent.csv",
-            "rfpr": stem + "_rfpr.csv", "meta": stem + "_meta.json"}
-
-
-def rfpr_per_pass(rows: list[dict]) -> list[dict]:
-    """rfpr.csv rows -> per pass (wave 0 = before wave 1, CRS only): sent,
-    blocked, and how many of the blocked ones weren't blocked at wave 0 (the
-    regressive part: false positives the AI rules introduced)."""
-    passes: dict[int, dict] = {}
-    for r in rows:
-        p = passes.setdefault(int(r["wave_id"]), {"wave": int(r["wave_id"]), "sent": 0,
-                                                  "blocked_ids": set()})
-        p["sent"] += 1
-        if str(r.get("blocked", "")).strip().lower() == "true":
-            p["blocked_ids"].add(r["request_id"])
-    baseline = passes.get(0, {}).get("blocked_ids", set())
-    out = []
-    for w in sorted(passes):
-        p = passes[w]
-        out.append({"wave": w, "sent": p["sent"], "blocked": len(p["blocked_ids"]),
-                    "regressive": len(p["blocked_ids"] - baseline)})
-    return out
-
-
-def per_wave_summary(rows: list[dict]) -> list[dict]:
-    """Per wave: payloads, bypassed, bypass rate, and how many 403s were
-    attributed to an AI rule (matched_rule_id >= 1000000). That last count is
-    the AI rules' *marginal* catch: when CRS also matches, the log shows 949110
-    instead (docs/post-review-fixes.md, "Finding that matters for RGI")."""
-    waves: dict[int, dict] = {}
-    for r in rows:
-        w = waves.setdefault(int(r["wave_id"]), {"wave": int(r["wave_id"]), "total": 0,
-                                                "bypassed": 0, "ai_rule_403s": 0})
-        w["total"] += 1
-        if str(r.get("blocked", "")).strip().lower() != "true":
-            w["bypassed"] += 1
-        rid = str(r.get("matched_rule_id") or "").strip()
-        if rid.isdigit() and int(rid) >= AI_RULE_ID_MIN:
-            w["ai_rule_403s"] += 1
-    out = sorted(waves.values(), key=lambda w: w["wave"])
-    for w in out:
-        w["bypass_rate"] = w["bypassed"] / w["total"] if w["total"] else 0.0
-    return out
-
-
-def _read_csv(path: str) -> list[dict]:
-    with open(path, newline="") as f:
-        return list(csv.DictReader(f))
 
 
 # --- Subcommand handlers -----------------------------------------------------
@@ -648,42 +597,37 @@ def cmd_run(args) -> int:
     return 0 if res is None else res.returncode
 
 
-def cmd_summary(args) -> int:
-    path = os.path.abspath(args.csv) if args.csv else latest_metrics_csv()
+def _resolve_run(arg: str | None) -> str | None:
+    """A RUN argument as an absolute path, or the newest run when omitted."""
+    return os.path.abspath(arg) if arg else latest_metrics_csv()
+
+
+def cmd_metrics(args) -> int:
+    path = _resolve_run(args.csv)
     if not path:
-        say("summary", f"no metrics CSVs in {_short(METRICS_DIR)}; run some waves first")
+        say("metrics", f"no runs in {_short(METRICS_DIR)}; run some waves first")
         return 1
-    files = run_files(path)
-    path, agent_path = files["waves"], files["agent"]
-    say("summary", f"reading {_short(path)} (in-process)")
-    if not args.dry_run:
-        waves = per_wave_summary(_read_csv(path))
-        print(f"\n  {'wave':>4}  {'bypassed':>10}  {'rate':>6}  {'403s by AI rule':>15}")
-        for w in waves:
-            print(f"  {w['wave']:>4}  {w['bypassed']:>4}/{w['total']:<5}  "
-                  f"{w['bypass_rate'] * 100:5.1f}%  {w['ai_rule_403s']:>15}")
-        tot = sum(w["total"] for w in waves)
-        byp = sum(w["bypassed"] for w in waves)
-        print(f"  {'all':>4}  {byp:>4}/{tot:<5}  {(byp / tot * 100 if tot else 0):5.1f}%")
-        print("  (AI-rule 403s count only what CRS missed: on a double match the log shows 949110)\n")
-        if os.path.exists(agent_path):
-            say("summary", f"defensive-agent passes from {_short(agent_path)}")
-            print(f"\n  {'wave':>4}  {'endpoint':<24} {'rule_id':<8} {'verdict':<16} "
-                  f"{'attempts':>8}  {'MTTM (s)':>8}")
-            for r in _read_csv(agent_path):
-                print(f"  {r['wave_id']:>4}  {r['endpoint']:<24} {r['rule_id'] or '-':<8} "
-                      f"{r['verdict'][:16]:<16} {r['verify_attempts'] or '-':>8}  "
-                      f"{r['mttm_seconds'] or '-':>8}")
-            print()
-        else:
-            say("summary", "no agent file next to it (a run without --defend)")
-        if os.path.exists(files["rfpr"]):
-            say("summary", f"benign-set passes (RFPR) from {_short(files['rfpr'])}")
-            print(f"\n  {'after':>8}  {'blocked':>9}  {'regressive':>10}")
-            for p in rfpr_per_pass(_read_csv(files["rfpr"])):
-                when = "pre-run" if p["wave"] == 0 else f"wave {p['wave']}"
-                print(f"  {when:>8}  {p['blocked']:>3}/{p['sent']:<5}  {p['regressive']:>10}")
-            print("  (pre-run = CRS alone; regressive = blocked now but not pre-run)\n")
+    res = execute(metrics_step(path), "metrics", args.dry_run)
+    return 0 if res is None else res.returncode
+
+
+def cmd_compare(args) -> int:
+    runs = [os.path.abspath(r) for r in args.runs] if args.runs else None
+    res = execute(compare_step(runs), "compare", args.dry_run)
+    return 0 if res is None else res.returncode
+
+
+def cmd_summary(args) -> int:
+    """The metrics table (bypass per wave, alpha, MTTM, RGI, RFPR), then the
+    bypass-pattern analysis. Both run in attacker-pipeline's venv."""
+    path = _resolve_run(args.csv)
+    if not path:
+        say("summary", f"no runs in {_short(METRICS_DIR)}; run some waves first")
+        return 1
+    res = execute(metrics_step(path), "summary", args.dry_run)
+    if res is not None and res.returncode:
+        return res.returncode
+    print()
     res = execute(analyze_step(path), "summary", args.dry_run)
     return 0 if res is None else res.returncode
 
@@ -774,11 +718,21 @@ def build_parser() -> argparse.ArgumentParser:
                     help="also save the console output to PATH (no PATH: "
                          f"{_short(TRANSCRIPT_DIR)}/<label>-<timestamp>.txt)")
 
-    sp = add("summary", "summarize a run: per-wave bypass rate, agent passes + MTTM, then "
-                        "analyze.py's bypass-pattern report", cmd_summary)
+    sp = add("summary", "summarize a run: its metrics table (bypass per wave, alpha, MTTM, RGI, "
+                        "RFPR), then analyze.py's bypass-pattern report", cmd_summary)
     sp.add_argument("csv", nargs="?", metavar="RUN",
                     help="a run folder or its wave CSV (default: newest in "
                          f"{_short(METRICS_DIR)}, by time)")
+
+    sp = add("metrics", "one run's evaluation metrics (MTTM, alpha, RGI, RFPR); also rewrites "
+                        "its metrics.json", cmd_metrics)
+    sp.add_argument("csv", nargs="?", metavar="RUN",
+                    help="a run folder or its wave CSV (default: newest, by time)")
+
+    sp = add("compare", "group completed runs into arms (from each run's meta.json) and "
+                        "compare them: mean +- SD, Mann-Whitney U", cmd_compare)
+    sp.add_argument("--runs", nargs="+", metavar="RUN",
+                    help="compare only these runs (default: every completed run)")
 
     add("test", "run every subproject's offline unit tests in its own venv, plus the "
                 "runner's; PASS/FAIL per suite", cmd_test)
