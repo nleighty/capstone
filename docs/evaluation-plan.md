@@ -34,6 +34,13 @@ server restarted.
 
 Tier 1 is what the 12-04 deck draft needs. Tier 2 runs if there's time before 12-09.
 
+**Batch commands (`runner trials`, decided 2026-11-28):**
+- B: `python3 runner/runner.py trials 15 --defend --label armB`
+- C: `python3 runner/runner.py trials <5–10> --defend --adaptive --adaptive-debug --label armC`.
+  `--adaptive-debug` is **required for C**: it prints one `[mutate] adaptive:` line per seed per
+  wave. That line is the only evidence in the transcript that the attacker actually received and
+  used the feedback; `meta.json` records only that the flag was set.
+
 **Time estimate:** the August baseline (250 payloads) took about 16 minutes. One agent run takes
 about 1 minute, with up to 3 endpoints per wave. So one defended trial is roughly 20–30 minutes, and
 Tier 1 comes to about 10–12 hours of unattended run time. Batches should run unattended (overnight).
@@ -176,6 +183,23 @@ trials), and `metrics.py` now adds a breakdown of the AI-rule blocks: **own endp
 cross-endpoint share), descriptive only and not tested, to keep the number of p-values down. This dry
 run: own 3, cross 0. The seeds differ per endpoint (login gets tautologies, search gets probes), so
 cross-endpoint transfer means the same *technique* showing up on another endpoint.
+
+**Arm C dry run + first `runner trials` batch, `batch_dryC_20261128_174923.json` (2 trials × 3 waves
+× 30, 2026-11-28): both trials ok, 5.9 and 5.6 min, no mid-batch sudo prompt.** `meta.json` has
+`adaptive: true`, `defend: true`, `claude-opus-5`, commit `c4e09a0`, clean. Runs
+`run_dryC_20261128_174925` / `…_175526`:
+
+| | Bypassed per wave (of 30) | MTTM | RGI | own / cross AI blocks | RFPR |
+|---|---|---|---|---|---|
+| Trial 1 | 7 → 3 → 3 | 77.6 s | 12/18 = 67% | 11 / 1 | 0/100 in all 4 passes |
+| Trial 2 | 7 → 0 → 2 | 102.9 s | 12/14 = 86% | 9 / 3 | 0/100 in all 4 passes |
+
+Only login tripped in either trial (rule 1000000, PASS on the 2nd `verify_rule` attempt both
+times). No `!! RGI check` lines. The 4 cross-endpoint blocks are the login rule catching search
+traffic, the site-wide coverage the RGI scope decision rests on. `compare` puts these in their own
+group, `C [claude-opus-5] 3x30` (n = 2), separate from `B … 3x30` (n = 1) and `A 5x50`; there are no
+p-values yet, because Mann–Whitney needs n ≥ 2 on both sides. Transcripts don't show the adaptive
+feedback itself (that takes `--adaptive-debug`), only the flag in the command line and `meta.json`.
 
 ### Arm A — fixed attacker, CRS only (complete 2026-11-28)
 

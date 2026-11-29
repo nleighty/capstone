@@ -1,0 +1,16 @@
+{
+  "run_id": "run_dryC_20261128_174925",
+  "label": "dryC",
+  "started_at": "2026-11-28T17:49:25",
+  "finished_at": "2026-11-28T17:55:14",
+  "completed": true,
+  "defend": true,
+  "adaptive": true,
+  "waves": 3,
+  "wave_size": 30,
+  "pause_seconds": 60,
+  "defender_model": "claude-opus-5",
+  "benign_set_size": 100,
+  "git_commit": "c4e09a0",
+  "git_dirty": false
+}

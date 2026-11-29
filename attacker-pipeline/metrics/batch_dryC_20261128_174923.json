@@ -1,0 +1,40 @@
+{
+  "label": "dryC",
+  "requested": 2,
+  "command": "runner.py trials 2 --defend --adaptive --label dryC --waves 3 --wave-size 30",
+  "options": {
+    "defend": true,
+    "adaptive": true,
+    "waves": 3,
+    "wave_size": 30,
+    "pause": null
+  },
+  "defender_model": "claude-opus-5",
+  "git_commit": "c4e09a0",
+  "git_dirty": false,
+  "started_at": "2026-11-28T17:49:23",
+  "finished_at": "2026-11-28T18:00:50",
+  "stopped_because": null,
+  "trials": [
+    {
+      "trial": 1,
+      "folder": "run_dryC_20261128_174925",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/dryC-20261128_174924.txt",
+      "started_at": "2026-11-28T17:49:23",
+      "finished_at": "2026-11-28T17:55:14",
+      "minutes": 5.9
+    },
+    {
+      "trial": 2,
+      "folder": "run_dryC_20261128_175526",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/dryC-20261128_175526.txt",
+      "started_at": "2026-11-28T17:55:14",
+      "finished_at": "2026-11-28T18:00:50",
+      "minutes": 5.6
+    }
+  ]
+}
