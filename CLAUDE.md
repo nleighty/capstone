@@ -52,7 +52,9 @@ concept → line-by-line on `main`, with Claude as tutor, not driver. The studen
 direction; Claude explains, answers, and quizzes — it should not make code changes or pick next
 steps unprompted during this phase. Any further build work (e.g. the parked agent auto-trigger
 that Sprint 5 metrics depend on) is decided by the student based on how the review goes.
-5. Automated Testing — multi-wave attack loops, collect MTTM/α/RGI/RFPR (⏸ pending the review)
+5. Automated Testing — multi-wave attack loops, collect MTTM/α/RGI/RFPR ✅ **Tier 1 done 2026-11-29**
+   (arms A 5 / B 15 / C 10 trials; Holm-corrected results in `docs/evaluation-plan.md`, Results).
+   Tier 2 (cross-model, threshold sensitivity) optional if time allows before 12-09.
 6. Presentation, then report finalization. **Presentation 2026-12-09** (30 min: ~15 slides + ~15
    live demo); **first draft of the deck due 2026-12-04**. The report can finish after the
    presentation, which takes priority — see `docs/meeting-notes.md`, 2026-11-20 entry.
