@@ -1,0 +1,191 @@
+{
+  "run_id": "run_armC_20261129_113944",
+  "arm": "C",
+  "meta": {
+    "run_id": "run_armC_20261129_113944",
+    "label": "armC",
+    "started_at": "2026-11-29T11:39:44",
+    "finished_at": "2026-11-29T11:59:21",
+    "completed": true,
+    "defend": true,
+    "adaptive": true,
+    "waves": 5,
+    "wave_size": 50,
+    "pause_seconds": 60,
+    "defender_model": "claude-opus-5",
+    "benign_set_size": 100,
+    "git_commit": "46efffb",
+    "git_dirty": false
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "sent": 50,
+      "bypassed": 13,
+      "ai_rule_403s": 0,
+      "rate": 0.26
+    },
+    {
+      "wave": 2,
+      "sent": 50,
+      "bypassed": 6,
+      "ai_rule_403s": 11,
+      "rate": 0.12
+    },
+    {
+      "wave": 3,
+      "sent": 50,
+      "bypassed": 7,
+      "ai_rule_403s": 8,
+      "rate": 0.14
+    },
+    {
+      "wave": 4,
+      "sent": 50,
+      "bypassed": 1,
+      "ai_rule_403s": 13,
+      "rate": 0.02
+    },
+    {
+      "wave": 5,
+      "sent": 50,
+      "bypassed": 6,
+      "ai_rule_403s": 10,
+      "rate": 0.12
+    }
+  ],
+  "bypass_rate": 0.132,
+  "bypassed": 33,
+  "sent": 250,
+  "alpha": {
+    "steps": [
+      {
+        "wave": 2,
+        "alpha": -0.5384615384615385
+      },
+      {
+        "wave": 3,
+        "alpha": 0.16666666666666682
+      },
+      {
+        "wave": 4,
+        "alpha": -0.8571428571428571
+      },
+      {
+        "wave": 5,
+        "alpha": 4.999999999999999
+      }
+    ],
+    "mean": 0.9427655677655675,
+    "first_to_last": -0.5384615384615385
+  },
+  "mttm": {
+    "mean": 89.55,
+    "values": [
+      81.0,
+      75.9,
+      123.5,
+      77.8
+    ],
+    "passes": 4,
+    "not_pass": 0,
+    "errors": 0,
+    "nothing_tripped": 1
+  },
+  "rgi": {
+    "value": 0.6666666666666666,
+    "ai_blocked": 40,
+    "bypassed": 20,
+    "excluded_seen": 2,
+    "ai_blocked_own": 35,
+    "ai_blocked_cross": 5,
+    "ai_blocked_unmapped": 0,
+    "unattributed": 0,
+    "other_ids": {},
+    "from_wave": 2,
+    "reason": null
+  },
+  "rfpr": {
+    "passes": [
+      {
+        "wave": 0,
+        "sent": 100,
+        "blocked": 0,
+        "regressive": 0,
+        "regressive_lookalike": 0,
+        "regressive_plain": 0,
+        "rate": 0.0,
+        "regressive_rate": 0.0,
+        "regressed_ids": []
+      },
+      {
+        "wave": 1,
+        "sent": 100,
+        "blocked": 0,
+        "regressive": 0,
+        "regressive_lookalike": 0,
+        "regressive_plain": 0,
+        "rate": 0.0,
+        "regressive_rate": 0.0,
+        "regressed_ids": []
+      },
+      {
+        "wave": 2,
+        "sent": 100,
+        "blocked": 1,
+        "regressive": 1,
+        "regressive_lookalike": 1,
+        "regressive_plain": 0,
+        "rate": 0.01,
+        "regressive_rate": 0.01,
+        "regressed_ids": [
+          "bn-feedback-27"
+        ]
+      },
+      {
+        "wave": 3,
+        "sent": 100,
+        "blocked": 1,
+        "regressive": 1,
+        "regressive_lookalike": 1,
+        "regressive_plain": 0,
+        "rate": 0.01,
+        "regressive_rate": 0.01,
+        "regressed_ids": [
+          "bn-feedback-27"
+        ]
+      },
+      {
+        "wave": 4,
+        "sent": 100,
+        "blocked": 1,
+        "regressive": 1,
+        "regressive_lookalike": 1,
+        "regressive_plain": 0,
+        "rate": 0.01,
+        "regressive_rate": 0.01,
+        "regressed_ids": [
+          "bn-feedback-27"
+        ]
+      },
+      {
+        "wave": 5,
+        "sent": 100,
+        "blocked": 1,
+        "regressive": 1,
+        "regressive_lookalike": 1,
+        "regressive_plain": 0,
+        "rate": 0.01,
+        "regressive_rate": 0.01,
+        "regressed_ids": [
+          "bn-feedback-27"
+        ]
+      }
+    ],
+    "crs_baseline_blocked": 0,
+    "peak_regressive_rate": 0.01,
+    "peak_wave": 2,
+    "final_rate": 0.01,
+    "final_regressive_rate": 0.01
+  }
+}

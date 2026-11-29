@@ -1,0 +1,120 @@
+{
+  "label": "armC",
+  "requested": 10,
+  "command": "runner.py trials 10 --defend --adaptive --adaptive-debug --label armC",
+  "options": {
+    "defend": true,
+    "adaptive": true,
+    "waves": null,
+    "wave_size": null,
+    "pause": null
+  },
+  "defender_model": "claude-opus-5",
+  "git_commit": "46efffb",
+  "git_dirty": false,
+  "started_at": "2026-11-29T11:39:42",
+  "finished_at": "2026-11-29T15:04:50",
+  "stopped_because": null,
+  "trials": [
+    {
+      "trial": 1,
+      "folder": "run_armC_20261129_113944",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_113944.txt",
+      "started_at": "2026-11-29T11:39:42",
+      "finished_at": "2026-11-29T11:59:21",
+      "minutes": 19.6
+    },
+    {
+      "trial": 2,
+      "folder": "run_armC_20261129_115933",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_115932.txt",
+      "started_at": "2026-11-29T11:59:21",
+      "finished_at": "2026-11-29T12:19:26",
+      "minutes": 20.1
+    },
+    {
+      "trial": 3,
+      "folder": "run_armC_20261129_121937",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_121937.txt",
+      "started_at": "2026-11-29T12:19:26",
+      "finished_at": "2026-11-29T12:39:32",
+      "minutes": 20.1
+    },
+    {
+      "trial": 4,
+      "folder": "run_armC_20261129_123943",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_123943.txt",
+      "started_at": "2026-11-29T12:39:32",
+      "finished_at": "2026-11-29T13:00:58",
+      "minutes": 21.4
+    },
+    {
+      "trial": 5,
+      "folder": "run_armC_20261129_130109",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_130109.txt",
+      "started_at": "2026-11-29T13:00:58",
+      "finished_at": "2026-11-29T13:25:31",
+      "minutes": 24.6
+    },
+    {
+      "trial": 6,
+      "folder": "run_armC_20261129_132543",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_132543.txt",
+      "started_at": "2026-11-29T13:25:31",
+      "finished_at": "2026-11-29T13:46:47",
+      "minutes": 21.3
+    },
+    {
+      "trial": 7,
+      "folder": "run_armC_20261129_134658",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_134658.txt",
+      "started_at": "2026-11-29T13:46:47",
+      "finished_at": "2026-11-29T14:06:05",
+      "minutes": 19.3
+    },
+    {
+      "trial": 8,
+      "folder": "run_armC_20261129_140617",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_140616.txt",
+      "started_at": "2026-11-29T14:06:05",
+      "finished_at": "2026-11-29T14:23:47",
+      "minutes": 17.7
+    },
+    {
+      "trial": 9,
+      "folder": "run_armC_20261129_142358",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_142358.txt",
+      "started_at": "2026-11-29T14:23:47",
+      "finished_at": "2026-11-29T14:44:51",
+      "minutes": 21.1
+    },
+    {
+      "trial": 10,
+      "folder": "run_armC_20261129_144503",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armC-20261129_144503.txt",
+      "started_at": "2026-11-29T14:44:51",
+      "finished_at": "2026-11-29T15:04:50",
+      "minutes": 20.0
+    }
+  ]
+}

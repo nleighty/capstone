@@ -292,3 +292,89 @@ possible for 5 vs 15 runs: every B trial beat every A trial.
   `verify_rule` replays its own 12-request benign set across all endpoints, but the RFPR set is held
   out by design so the agent can't tune against it. Nothing in the loop ever shows the agent these
   FPs, so it never revises them. Discussion point for the report, not a fix to make mid-evaluation.
+
+### Arm C — adaptive attacker, CRS + agent (complete 2026-11-29)
+
+`batch_armC_20261129_113942.json`: 10/10 trials ok, `stopped_because: null`, 11:39 → 15:04
+(3 h 25 min, 17.7–24.6 min per trial). All at commit `46efffb` with no local edits, `claude-opus-5`
+throughout, `adaptive: true` in every `meta.json`. Run folders `attacker-pipeline/metrics/run_armC_20261129_*`
+(10), transcripts `runner/state/transcripts/armC-*.txt`. Claude cost: ~$12.
+
+**The adaptive feedback actually ran.** Every transcript has exactly 64 `[mutate] adaptive:` lines,
+one per seed (16) per wave for waves 2–5. Wave 1 has nothing to learn from yet. Each line says how
+many bypassed and blocked examples that seed was fed, e.g. `seed "' OR 1=1--" fed 2 bypassed / 2
+blocked example(s)`.
+
+| Metric | A (n = 5) | B (n = 15) | **C (n = 10)** | A vs C | B vs C |
+|---|---|---|---|---|---|
+| Bypass rate, whole run | 24.3% ± 1.7 | 8.9% ± 1.6 | **12.3% ± 1.9** (8.4–15.2%) | p = 0.0007 | p = 0.0014 |
+| Last wave (w5) bypass rate | 20.0% ± 1.4 | 2.5% ± 1.8 | **7.6% ± 4.5** (2–14%) | p = 0.0003 | p = 0.007 |
+| α, mean wave-to-wave | −0.02 ± 0.08 | −0.21 ± 0.39 | 0.54 ± 1.11 | p = 0.51 | p = 0.063 |
+| α, wave 1 → wave 5 | −0.17 ± 0.30 | −0.90 ± 0.07 | −0.70 ± 0.18 | (descriptive) | (descriptive) |
+| MTTM | — | 112 s ± 23 | 116 s ± 28 (81–168 s) | — | p = 0.80 |
+| RGI | — | 75% ± 10 | 70% ± 7 (58–79%) | — | p = 0.13 |
+| RGI cross-endpoint share | — | 5% ± 6 | 13% ± 9 | — | (descriptive) |
+| RFPR, peak regressive | 0% | 0.33% ± 0.49 | 0.2% ± 0.4 (1% in 2 trials) | — | — |
+
+A vs C tests are exact. B vs C use the normal approximation with tie correction, because the
+exact test would mean enumerating C(25, 10) ≈ 3.3 million splits, over the 200,000 limit.
+
+Per wave, mean ± SD: w1 26.4% ± 5.6, w2 7.4% ± 4.9, **w3 12.2% ± 6.0**, w4 7.8% ± 6.1,
+w5 7.6% ± 4.5. Wave 1 again matches A (25.6%) and B (26.0%), as it should: no feedback and no AI
+rules exist before it.
+
+- **Reading it:** the defender still clearly beats CRS alone against an attacker that learns: about
+  half the bypasses over the run and about a third at the last wave. But the adaptive attacker
+  does measurably better than the fixed one against the same defender: 1.4× B's bypass rate over
+  the run, about 3× at the last wave. The w2 → w3 rebound (7.4% → 12.2%; B's was 4.5% → 6.7%) is
+  the back-and-forth the advisor's game-theory framing predicts. The agent blocks the wave-1
+  bypasses, the attacker is fed what got blocked and shifts, and the agent catches up. Trials are
+  much more uneven than B's (last-wave SD 4.5 vs 1.8; e.g. 14 → 1 → 13 → 0 → 6 bypassed).
+- **α:** mean wave-to-wave α is even less usable here than in B. That 14 → 1 → 13 trial scores
+  +1200% on one step, giving a run α of 3.36. Its p-values (0.51, 0.063) are reported but shouldn't
+  carry any conclusion. Wave 1 → wave 5 (−0.70 vs B's −0.90) shows the same story as the last-wave
+  test.
+- **MTTM and RGI:** no detectable difference from B (p = 0.80, 0.13). The agent reacts just as fast
+  and its rules generalize about as well against the adaptive attacker. "No detectable difference"
+  is not proof they're equal (see the A vs B α note). Pooled RGI: 400 AI-rule blocks (348 own,
+  52 cross-endpoint) against 170 bypasses = 70%. The cross-endpoint share is about 2.5× B's
+  (descriptive only). One possible reading: feedback pushes the attacker toward techniques that
+  another endpoint's rule already covers.
+- **Agent:** 54 rows, 36 PASS, 18 nothing tripped, no FAILs or errors. No `!! RGI check` lines.
+- **RFPR: 1 of 100 benign blocked in 2 of 10 trials, both the same request.** `bn-feedback-27`
+  ("Price went from $5 to $7 -- why?", a lookalike) was blocked by rule 1000001, written for
+  `/rest/products/search`: a cross-endpoint `--` match, the same pattern as B trial `…_184637`.
+  Across B and C, 7 of 25 trials had a regressive FP, and every one was a lookalike.
+
+**Multiple comparisons: Holm–Bonferroni across all 11 Tier 1 p-values (decided by the student,
+2026-11-29).** Running 11 tests raises the chance that at least one comes out "significant" by luck
+(roughly 1 − 0.95¹¹ ≈ 43% if they were independent). Holm keeps the chance of *any* false positive
+across the whole set at 5%. Sort the p-values from smallest to largest, compare the k-th smallest
+with 0.05 / (11 − k + 1), and stop at the first one that fails. Chosen over plain Bonferroni (0.05/11
+for every test), which is stricter than it needs to be. The plan hadn't named a correction before
+the runs; this is the standard conservative choice, and it doesn't change any conclusion. Report
+these as "Holm-corrected", together with the raw p.
+
+| Step | Test | Raw p | Holm threshold | Holm-adjusted p | Significant |
+|---|---|---|---|---|---|
+| 1 | A vs B, last-wave bypass | 0.00006 | 0.05/11 = 0.0045 | 0.0007 | ✅ |
+| 2 | A vs B, whole-run bypass | 0.00013 | 0.05/10 = 0.0050 | 0.0013 | ✅ |
+| 3 | A vs C, last-wave bypass | 0.0003 | 0.05/9 = 0.0056 | 0.003 | ✅ |
+| 4 | A vs C, whole-run bypass | 0.0007 | 0.05/8 = 0.0063 | 0.0053 | ✅ |
+| 5 | B vs C, whole-run bypass | 0.0014 | 0.05/7 = 0.0071 | 0.010 | ✅ |
+| 6 | B vs C, last-wave bypass | 0.007 | 0.05/6 = 0.0083 | 0.044 | ✅ |
+| 7 | B vs C, mean α | 0.063 | 0.05/5 = 0.010 | 0.32 | ❌ (stop) |
+| 8 | B vs C, RGI | 0.13 | — | 0.51 | ❌ |
+| 9 | A vs B, mean α | 0.23 | — | 0.69 | ❌ |
+| 10 | A vs C, mean α | 0.51 | — | 1.0 | ❌ |
+| 11 | B vs C, MTTM | 0.80 | — | 1.0 | ❌ |
+
+Holm-adjusted p = raw p × (11 − k + 1), never lower than the row above it, capped at 1. The
+adjusted p is significant when it's under 0.05, which is equivalent to the threshold column. The
+six significant results: **the defender beats CRS alone against both the fixed and the adaptive
+attacker (whole run and last wave), and the adaptive attacker beats the fixed one against the same
+defender (whole run and last wave).** Any later test (Tier 2) is a separate family, corrected on
+its own. `runner compare` prints raw p only; this table was computed by hand from
+`comparison.json`.
+
+**Tier 1 is complete** (A 5, B 15, C 10 trials), ahead of the 12-04 deck draft.

@@ -1,0 +1,16 @@
+{
+  "run_id": "run_armC_20261129_121937",
+  "label": "armC",
+  "started_at": "2026-11-29T12:19:37",
+  "finished_at": "2026-11-29T12:39:32",
+  "completed": true,
+  "defend": true,
+  "adaptive": true,
+  "waves": 5,
+  "wave_size": 50,
+  "pause_seconds": 60,
+  "defender_model": "claude-opus-5",
+  "benign_set_size": 100,
+  "git_commit": "46efffb",
+  "git_dirty": false
+}
