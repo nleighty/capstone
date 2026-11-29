@@ -1,0 +1,16 @@
+{
+  "run_id": "run_armB_20261128_224807",
+  "label": "armB",
+  "started_at": "2026-11-28T22:48:07",
+  "finished_at": "2026-11-28T23:06:41",
+  "completed": true,
+  "defend": true,
+  "adaptive": false,
+  "waves": 5,
+  "wave_size": 50,
+  "pause_seconds": 60,
+  "defender_model": "claude-opus-5",
+  "benign_set_size": 100,
+  "git_commit": "3f46f67",
+  "git_dirty": false
+}

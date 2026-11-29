@@ -1,0 +1,6 @@
+wave_id,endpoint,rule_id,verdict,verify_attempts,wave_ended_at,started_at,finished_at,mttm_seconds,model
+1,/rest/user/login,1000000,PASS,2,1795921981.6733708,1795921984.8472013,1795922100.8020523,119.1,claude-opus-5
+2,(none tripped),,nothing tripped,0,1795922263.7034154,,,,
+3,/rest/products/search,1000001,FAIL: 1 recorded bypass(es) still get through,2,1795922444.7747624,1795922447.9326494,1795922528.3019283,83.5,claude-opus-5
+4,/rest/products/search,1000001,FAIL: 1 recorded bypass(es) still get through,1,1795922687.6144776,1795922690.749505,1795922779.169976,91.6,claude-opus-5
+5,/rest/products/search,1000001,FAIL: 1 recorded bypass(es) still get through,2,1795923039.2451513,1795923042.4253604,1795923142.6227584,103.4,claude-opus-5

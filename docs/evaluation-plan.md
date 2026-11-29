@@ -156,6 +156,11 @@ computed by hand, and `runner compare` reproduced them.)*
 
 ### Dry runs
 
+*(Archived 2026-11-29: the dry-run folders are now in `attacker-pipeline/metrics/dry_runs_archive/`
+and their transcripts in `runner/state/transcripts/dry_runs_archive/`, so the default
+`runner compare` covers only the real arms. To compare them again:
+`python3 runner/runner.py compare --runs attacker-pipeline/metrics/dry_runs_archive/*`.)*
+
 **Arm B dry run, `run_dryB_20261128_155817` (3 waves × 30, 2026-11-28): metrics come out right.**
 7 min 14 s. `defender model: claude-opus-5` in the transcript, `meta.json`, and `agent.csv`'s `model`
 column. Bypass 8 → 2 → 3 of 30 (27% → 7% → 10%). Agent: wave 1 login tripped → rule 1000000, PASS on
@@ -235,3 +240,55 @@ it means **B and C's last wave should be compared with A's wave 5, not A's overa
   (2026-11-27). The drop from 34% to 24% is consistent with the attacker changes since August
   (balanced waves now fire every seed evenly, and the junk-variant filter drops degenerate
   "bypasses" such as a lone `[`), so the two numbers aren't directly comparable.
+
+### Arm B — fixed attacker, CRS + agent (complete 2026-11-28)
+
+`batch_armB_20261128_182340.json`: 15/15 trials ok, `stopped_because: null`, 18:23 → 23:24 (5 h,
+17.3–23.9 min per trial), no sudo prompt mid-batch. All at commit `3f46f67` with no local edits,
+`claude-opus-5` throughout. Run folders `attacker-pipeline/metrics/run_armB_20261128_*` (15),
+transcripts `runner/state/transcripts/armB-*.txt`. Claude cost: ~$10.
+
+| Metric | Arm A (n = 5) | Arm B (n = 15) | Mann–Whitney (exact) |
+|---|---|---|---|
+| Bypass rate, whole run | 24.3% ± 1.7 | **8.9% ± 1.6** (6.8–13.6%) | p = 0.00013 |
+| Last wave (w5) bypass rate | 20.0% ± 1.4 | **2.5% ± 1.8** (0–6%) | p = 0.00006 |
+| α, mean wave-to-wave | −0.02 ± 0.08 | −0.21 ± 0.39 | p = 0.23 (not significant) |
+| α, wave 1 → wave 5 | −0.17 ± 0.30 | −0.90 ± 0.07 | (descriptive, not tested) |
+| MTTM | — | **112 s ± 23** (81–151 s) | — |
+| RGI | — | **75% ± 10** (50–91%) | — |
+| RGI cross-endpoint share | — | 5% ± 6 | — |
+| RFPR, peak regressive | 0% | **0.33% ± 0.49** (0% in 10 trials, 1% in 5) | — |
+
+Per wave, mean ± SD across the 15 trials: w1 26.0% ± 3.8, w2 4.5% ± 1.9, w3 6.7% ± 3.6,
+w4 4.9% ± 5.3, w5 2.5% ± 1.8. **Wave 1 matches arm A's wave 1 (25.6%)**, the sanity check: no AI
+rule exists until after wave 1, so B's first wave is CRS alone. Both p-values are the smallest
+possible for 5 vs 15 runs: every B trial beat every A trial.
+
+- **α:** the mean wave-to-wave α isn't significant because it's unstable once bypass counts are
+  small. A trial going 3 → 1 → 3 bypasses scores −67% then +200%. The decay itself is clear from the
+  per-wave rates, from the last-wave test, and from wave 1 → wave 5 (−90%, SD 0.07). That last
+  measure wasn't one of the pre-chosen tests, so it's reported descriptively. Choosing it *after*
+  seeing the data and then attaching a p-value would overstate the result.
+- **Agent:** 79 agent rows. 33 PASS, 43 nothing tripped, 3 FAIL. All 3 FAILs are one trial
+  (`run_armB_20261128_210955`, search rule 1000001, waves 3–5: "1 recorded bypass still gets
+  through"). That's `verify_rule` honestly reporting a residual gap, not an error, so `runner trials`
+  correctly counted the trial as ok. No `error` verdicts, no `!! RGI check` lines.
+- **RGI:** pooled across trials, 413 AI-rule blocks (391 own endpoint, 22 cross-endpoint) against
+  140 bypasses = 75%, matching the per-trial mean.
+- **RFPR missed its 0% target in 5 of 15 trials: 1 of 100 benign requests blocked, all lookalikes,
+  never a plain request.** Not a harness bug: each block traces to a specific AI rule matching
+  specific benign text. 3 of the 5 are cross-endpoint, a cost of site-wide rules alongside RGI's
+  cross-endpoint benefit:
+
+  | Trial | Benign request (endpoint) | Blocked by | Why it matched |
+  |---|---|---|---|
+  | `…_182341` | `bn-login-22` login, password `Tr0ub4dor&3#` | 1000001 (search rule) — cross | "digit then `#` at end" comment pattern |
+  | `…_184637` | `bn-feedback-27` "Price went from $5 to $7 -- why?" | 1000000 (login rule) — cross | `--` comment terminator |
+  | `…_213235` | `bn-search-20` "order by price" | 1000001 (search rule) — own | ORDER BY pattern |
+  | `…_224807` | `bn-search-20` "order by price" | 1000001 (search rule) — own | ORDER BY pattern |
+  | `…_230653` | `bn-feedback-26` "Delete my old address from the account" | 1000000 (login rule) — cross | DELETE … FROM pattern |
+
+  Once a rule caused an FP, the FP lasted until the end of the run (peak = final in every case).
+  `verify_rule` replays its own 12-request benign set across all endpoints, but the RFPR set is held
+  out by design so the agent can't tune against it. Nothing in the loop ever shows the agent these
+  FPs, so it never revises them. Discussion point for the report, not a fix to make mid-evaluation.
