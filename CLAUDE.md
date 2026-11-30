@@ -105,6 +105,8 @@ over this list.
     `runner trials`), and the results as they come in. Adapts the grant application's test plan
     (`docs/proposal/Graduate_Research_Grant_Application_Project_Description.pdf`, which also holds
     the $150 API budget).
+  - `docs/presentation/` — the final presentation (2026-12-09). `deck-plan.md` holds the decisions
+    (template, order, what's in/out) and the current slide outline.
   - `docs/common-commands.md` — day-to-day operation quick reference: a "Runner" section at the top
     (`runner/runner.py`), then the manual commands it wraps (Docker, Ollama, running the
     attacker pipeline, running the MCP server, running the defensive agent) spanning `waf-defense/`,
