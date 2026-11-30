@@ -44,7 +44,30 @@ FIELDNAMES = [
     "started_at",
     "finished_at",
     "mttm_seconds",
+    # The Claude model the agent says it used for this endpoint (agent.py puts
+    # it in each summary record). Empty on `nothing tripped` / error rows,
+    # where no model call happened. Added 2026-11-27 so the evaluation can show
+    # arms B and C really ran on the same model.
+    "model",
 ]
+
+
+def agent_model() -> str | None:
+    """Ask the defensive agent's own config which Claude model it will use,
+    the same way agent.py resolves it (environment, then defensive-agent/.env,
+    then the config.py default). Recorded in meta.json at the start of a
+    --defend run. Runs in the agent's venv because the harness can't import
+    agent code (separate subprojects, separate dependencies). None if the
+    query fails; that must not stop a run.
+    """
+    try:
+        out = subprocess.run(
+            [config.DEFENSIVE_AGENT_PYTHON, "-c", "import config; print(config.ANTHROPIC_MODEL)"],
+            cwd=config.DEFENSIVE_AGENT_DIR, capture_output=True, text=True, timeout=60, check=True,
+        )
+        return out.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def run_agent(wave_id: int, wave_ended_at: float) -> list[dict]:
@@ -89,6 +112,7 @@ def run_agent(wave_id: int, wave_ended_at: float) -> list[dict]:
             "started_at": run.get("started_at"),
             "finished_at": run.get("finished_at"),
             "mttm_seconds": round(run["finished_at"] - wave_ended_at, 1) if run.get("finished_at") else None,
+            "model": run.get("model"),
         })
     if not records:
         # Still write a row: "the agent checked and nothing had tripped" is a
@@ -98,17 +122,17 @@ def run_agent(wave_id: int, wave_ended_at: float) -> list[dict]:
         records.append({
             "wave_id": wave_id, "endpoint": "(none tripped)", "rule_id": None,
             "verdict": "nothing tripped", "verify_attempts": 0, "wave_ended_at": wave_ended_at,
-            "started_at": None, "finished_at": None, "mttm_seconds": None,
+            "started_at": None, "finished_at": None, "mttm_seconds": None, "model": None,
         })
     return records
 
 
 class AgentRunWriter:
-    """CSV of agent runs, written next to the wave metrics CSV
-    (run_<id>.csv -> run_<id>_agent.csv) so the two always pair up."""
+    """CSV of agent runs: `agent.csv` in the run's folder (harness/run_dir.py),
+    next to waves.csv. Before 2026-11-27 it was a flat run_<id>_agent.csv."""
 
-    def __init__(self, metrics_path: str):
-        self.path = metrics_path.removesuffix(".csv") + "_agent.csv"
+    def __init__(self, path: str):
+        self.path = path
         self._file = open(self.path, "w", newline="")
         self._writer = csv.DictWriter(self._file, fieldnames=FIELDNAMES)
         self._writer.writeheader()

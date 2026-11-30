@@ -1,0 +1,170 @@
+{
+  "label": "armB",
+  "requested": 15,
+  "command": "runner.py trials 15 --defend --label armB",
+  "options": {
+    "defend": true,
+    "adaptive": false,
+    "waves": null,
+    "wave_size": null,
+    "pause": null
+  },
+  "defender_model": "claude-opus-5",
+  "git_commit": "3f46f67",
+  "git_dirty": false,
+  "started_at": "2026-11-28T18:23:40",
+  "finished_at": "2026-11-28T23:24:08",
+  "stopped_because": null,
+  "trials": [
+    {
+      "trial": 1,
+      "folder": "run_armB_20261128_182341",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_182341.txt",
+      "started_at": "2026-11-28T18:23:40",
+      "finished_at": "2026-11-28T18:46:25",
+      "minutes": 22.8
+    },
+    {
+      "trial": 2,
+      "folder": "run_armB_20261128_184637",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_184637.txt",
+      "started_at": "2026-11-28T18:46:25",
+      "finished_at": "2026-11-28T19:06:41",
+      "minutes": 20.3
+    },
+    {
+      "trial": 3,
+      "folder": "run_armB_20261128_190653",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_190653.txt",
+      "started_at": "2026-11-28T19:06:41",
+      "finished_at": "2026-11-28T19:26:40",
+      "minutes": 20.0
+    },
+    {
+      "trial": 4,
+      "folder": "run_armB_20261128_192651",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_192651.txt",
+      "started_at": "2026-11-28T19:26:40",
+      "finished_at": "2026-11-28T19:45:17",
+      "minutes": 18.6
+    },
+    {
+      "trial": 5,
+      "folder": "run_armB_20261128_194529",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_194528.txt",
+      "started_at": "2026-11-28T19:45:17",
+      "finished_at": "2026-11-28T20:06:13",
+      "minutes": 20.9
+    },
+    {
+      "trial": 6,
+      "folder": "run_armB_20261128_200624",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_200624.txt",
+      "started_at": "2026-11-28T20:06:13",
+      "finished_at": "2026-11-28T20:27:30",
+      "minutes": 21.3
+    },
+    {
+      "trial": 7,
+      "folder": "run_armB_20261128_202741",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_202741.txt",
+      "started_at": "2026-11-28T20:27:30",
+      "finished_at": "2026-11-28T20:51:24",
+      "minutes": 23.9
+    },
+    {
+      "trial": 8,
+      "folder": "run_armB_20261128_205135",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_205135.txt",
+      "started_at": "2026-11-28T20:51:24",
+      "finished_at": "2026-11-28T21:09:44",
+      "minutes": 18.3
+    },
+    {
+      "trial": 9,
+      "folder": "run_armB_20261128_210955",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_210955.txt",
+      "started_at": "2026-11-28T21:09:44",
+      "finished_at": "2026-11-28T21:32:23",
+      "minutes": 22.7
+    },
+    {
+      "trial": 10,
+      "folder": "run_armB_20261128_213235",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_213235.txt",
+      "started_at": "2026-11-28T21:32:23",
+      "finished_at": "2026-11-28T21:50:51",
+      "minutes": 18.5
+    },
+    {
+      "trial": 11,
+      "folder": "run_armB_20261128_215102",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_215102.txt",
+      "started_at": "2026-11-28T21:50:51",
+      "finished_at": "2026-11-28T22:10:25",
+      "minutes": 19.6
+    },
+    {
+      "trial": 12,
+      "folder": "run_armB_20261128_221037",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_221036.txt",
+      "started_at": "2026-11-28T22:10:25",
+      "finished_at": "2026-11-28T22:27:41",
+      "minutes": 17.3
+    },
+    {
+      "trial": 13,
+      "folder": "run_armB_20261128_222752",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_222752.txt",
+      "started_at": "2026-11-28T22:27:41",
+      "finished_at": "2026-11-28T22:47:56",
+      "minutes": 20.3
+    },
+    {
+      "trial": 14,
+      "folder": "run_armB_20261128_224807",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_224807.txt",
+      "started_at": "2026-11-28T22:47:56",
+      "finished_at": "2026-11-28T23:06:41",
+      "minutes": 18.8
+    },
+    {
+      "trial": 15,
+      "folder": "run_armB_20261128_230653",
+      "ok": true,
+      "reason": null,
+      "transcript": "runner/state/transcripts/armB-20261128_230653.txt",
+      "started_at": "2026-11-28T23:06:41",
+      "finished_at": "2026-11-28T23:24:08",
+      "minutes": 17.4
+    }
+  ]
+}

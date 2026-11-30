@@ -7,7 +7,7 @@ deliberate test-harness-only scope.
 
 Usage:
   python analyze.py                 # analyze the newest CSV in metrics/
-  python analyze.py path/to.csv ... # analyze specific CSV(s), merged
+  python analyze.py path/to.csv ... # analyze specific CSV(s) or run folder(s), merged
 """
 
 import csv
@@ -20,16 +20,24 @@ from harness import bypass_analysis
 
 
 def _latest_csv() -> str | None:
-    """Newest wave-metrics CSV by modification time.
+    """Newest run's wave CSV, by modification time.
 
-    Not by filename: labels come first in the name (run_<label>_<ts>.csv), so
-    a name sort orders by label, not time. Also skips the `_agent.csv` files
-    that --defend writes next to each run, which have a different schema
-    (one row per defensive-agent pass, not per payload). Fixed 2026-11-20.
+    Two layouts exist. Since 2026-11-27 each run is a folder
+    (metrics/run_<id>/waves.csv, see harness/run_dir.py); older runs are flat
+    metrics/run_<id>.csv files. Not chosen by filename: labels come first in
+    the name, so a name sort orders by label, not time. The flat layout's
+    `_agent.csv` files are skipped: they have a different schema (one row
+    per defensive-agent pass, not per payload). Fixed 2026-11-20.
     """
     candidates = [p for p in glob.glob(os.path.join(config.METRICS_DIR, "*.csv"))
                   if not p.endswith("_agent.csv")]
+    candidates += glob.glob(os.path.join(config.METRICS_DIR, "run_*", "waves.csv"))
     return max(candidates, key=os.path.getmtime) if candidates else None
+
+
+def _resolve(path: str) -> str:
+    """Accept a run folder as well as a CSV: a folder means its waves.csv."""
+    return os.path.join(path, "waves.csv") if os.path.isdir(path) else path
 
 
 def _load_rows(paths: list[str]) -> list[dict]:
@@ -79,7 +87,7 @@ def _print_report(report: dict, paths: list[str]) -> None:
 
 
 def main(argv: list[str]) -> int:
-    paths = argv[1:] if len(argv) > 1 else [p for p in (_latest_csv(),) if p]
+    paths = [_resolve(p) for p in argv[1:]] if len(argv) > 1 else [p for p in (_latest_csv(),) if p]
     if not paths:
         print(f"No metrics CSVs found in {config.METRICS_DIR}. Run run.py first.", file=sys.stderr)
         return 1

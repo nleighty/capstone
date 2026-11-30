@@ -25,7 +25,6 @@ Usage: python3 runner/runner.py --help
 from __future__ import annotations
 
 import argparse
-import csv
 import glob
 import json
 import os
@@ -33,6 +32,7 @@ import shlex
 import signal
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -74,10 +74,6 @@ CONTAINERS = ("waf", "juice-shop")  # container_name values in docker-compose.ym
 # Subprojects whose unit tests `test` runs, in the order it runs them.
 TEST_SUITES = (("mcp-server", MCP_DIR), ("defensive-agent", AGENT_DIR),
                ("attacker-pipeline", ATTACKER_DIR))
-
-# Custom (AI-written) rule IDs start here; mirrors CUSTOM_RULE_ID_MIN in
-# mcp-server/config.py. Used only by `summary` to attribute 403s.
-AI_RULE_ID_MIN = 1000000
 
 SERVER_START_TIMEOUT = 20  # seconds to wait for the MCP port after `server start`
 SERVER_STOP_TIMEOUT = 10
@@ -311,6 +307,23 @@ def analyze_step(csv_path: str) -> Step:
                       ATTACKER_DIR, ["analyze.py", csv_path])
 
 
+def metrics_step(run_path: str) -> Step:
+    """One run's MTTM / alpha / RGI / RFPR (attacker-pipeline/metrics.py, which
+    also rewrites the run's metrics.json). The math lives there, not here, so
+    the runner and the end-of-run table can never disagree."""
+    return _venv_step("evaluation metrics for one run (attacker-pipeline/metrics.py)",
+                      ATTACKER_DIR, ["metrics.py", run_path])
+
+
+def compare_step(runs: list[str] | None = None) -> Step:
+    """Group completed runs into arms by their meta.json and compare them."""
+    args = ["metrics.py", "--compare"]
+    if runs:
+        args += ["--runs", *runs]
+    return _venv_step("compare arms: mean +- SD per metric, Mann-Whitney U between arms "
+                      "(attacker-pipeline/metrics.py)", ATTACKER_DIR, args)
+
+
 # --- Pure helpers used by check / summary -------------------------------------
 
 def parse_docker_inspect(stdout: str) -> dict[str, str]:
@@ -353,37 +366,14 @@ def anthropic_key_status(environ: dict, env_file: str) -> tuple[bool, str]:
 
 
 def latest_metrics_csv(metrics_dir: str = METRICS_DIR) -> str | None:
-    """Newest wave CSV by mtime (not by name: labels sort before timestamps),
-    skipping the paired `_agent.csv` files, which have a different schema."""
+    """Newest run's wave CSV by mtime (not by name: labels sort before
+    timestamps). Covers both layouts: a run folder's waves.csv (since
+    2026-11-27) and the older flat run_<id>.csv, skipping the flat layout's
+    paired `_agent.csv` files, which have a different schema."""
     candidates = [p for p in glob.glob(os.path.join(metrics_dir, "*.csv"))
                   if not p.endswith("_agent.csv")]
+    candidates += glob.glob(os.path.join(metrics_dir, "run_*", "waves.csv"))
     return max(candidates, key=os.path.getmtime) if candidates else None
-
-
-def per_wave_summary(rows: list[dict]) -> list[dict]:
-    """Per wave: payloads, bypassed, bypass rate, and how many 403s were
-    attributed to an AI rule (matched_rule_id >= 1000000). That last count is
-    the AI rules' *marginal* catch: when CRS also matches, the log shows 949110
-    instead (docs/post-review-fixes.md, "Finding that matters for RGI")."""
-    waves: dict[int, dict] = {}
-    for r in rows:
-        w = waves.setdefault(int(r["wave_id"]), {"wave": int(r["wave_id"]), "total": 0,
-                                                "bypassed": 0, "ai_rule_403s": 0})
-        w["total"] += 1
-        if str(r.get("blocked", "")).strip().lower() != "true":
-            w["bypassed"] += 1
-        rid = str(r.get("matched_rule_id") or "").strip()
-        if rid.isdigit() and int(rid) >= AI_RULE_ID_MIN:
-            w["ai_rule_403s"] += 1
-    out = sorted(waves.values(), key=lambda w: w["wave"])
-    for w in out:
-        w["bypass_rate"] = w["bypassed"] / w["total"] if w["total"] else 0.0
-    return out
-
-
-def _read_csv(path: str) -> list[dict]:
-    with open(path, newline="") as f:
-        return list(csv.DictReader(f))
 
 
 # --- Subcommand handlers -----------------------------------------------------
@@ -409,8 +399,11 @@ def mcp_is_up(dry_run: bool, tag: str, quiet: bool = False) -> bool | None:
     return res.returncode == 0 and res.stdout.strip() not in ("", "000")
 
 
-def cmd_check(args) -> int:
-    results: list[tuple[str, bool | None, str]] = []
+def readiness(args, include_mcp: bool = True) -> list[tuple[str, bool, str]]:
+    """The checks behind `check`, as (name, ok, detail) rows. Empty on a dry
+    run (the commands are printed, nothing is checked). `trials` reuses it
+    with include_mcp=False, since it starts the MCP server itself."""
+    results: list[tuple[str, bool, str]] = []
 
     res = execute(docker_check_step(), "check", args.dry_run, capture=True)
     if res is not None:
@@ -431,10 +424,11 @@ def cmd_check(args) -> int:
             results.append((f"Ollama + {OLLAMA_MODEL}", has,
                             "up, model pulled" if has else f"up, but `{OLLAMA_MODEL}` not pulled"))
 
-    up = mcp_is_up(args.dry_run, "check")
-    if up is not None:
-        results.append(("MCP server", up, MCP_URL if up else
-                        "not answering (start it: runner.py server start)"))
+    if include_mcp:
+        up = mcp_is_up(args.dry_run, "check")
+        if up is not None:
+            results.append(("MCP server", up, MCP_URL if up else
+                            "not answering (start it: runner.py server start)"))
 
     env_file = os.path.join(AGENT_DIR, ".env")
     say("check", f"is ANTHROPIC_API_KEY set? (in-process: looks in the environment, then "
@@ -442,13 +436,21 @@ def cmd_check(args) -> int:
     if not args.dry_run:
         is_set, where = anthropic_key_status(dict(os.environ), env_file)
         results.append(("Anthropic API key", is_set, f"set ({where})" if is_set else where))
+    return results
 
-    if args.dry_run:
-        return 0
+
+def print_readiness(results: list[tuple[str, bool, str]]) -> bool:
     print()
     for name, ok, detail in results:
         print(f"  {'OK  ' if ok else 'FAIL'}  {name:<28} {detail}")
-    return 0 if all(ok for _, ok, _ in results) else 1
+    return all(ok for _, ok, _ in results)
+
+
+def cmd_check(args) -> int:
+    results = readiness(args)
+    if args.dry_run:
+        return 0
+    return 0 if print_readiness(results) else 1
 
 
 def _read_pid() -> int | None:
@@ -608,34 +610,37 @@ def cmd_run(args) -> int:
     return 0 if res is None else res.returncode
 
 
-def cmd_summary(args) -> int:
-    path = os.path.abspath(args.csv) if args.csv else latest_metrics_csv()
+def _resolve_run(arg: str | None) -> str | None:
+    """A RUN argument as an absolute path, or the newest run when omitted."""
+    return os.path.abspath(arg) if arg else latest_metrics_csv()
+
+
+def cmd_metrics(args) -> int:
+    path = _resolve_run(args.csv)
     if not path:
-        say("summary", f"no metrics CSVs in {_short(METRICS_DIR)}; run some waves first")
+        say("metrics", f"no runs in {_short(METRICS_DIR)}; run some waves first")
         return 1
-    agent_path = path.removesuffix(".csv") + "_agent.csv"
-    say("summary", f"reading {_short(path)} (in-process)")
-    if not args.dry_run:
-        waves = per_wave_summary(_read_csv(path))
-        print(f"\n  {'wave':>4}  {'bypassed':>10}  {'rate':>6}  {'403s by AI rule':>15}")
-        for w in waves:
-            print(f"  {w['wave']:>4}  {w['bypassed']:>4}/{w['total']:<5}  "
-                  f"{w['bypass_rate'] * 100:5.1f}%  {w['ai_rule_403s']:>15}")
-        tot = sum(w["total"] for w in waves)
-        byp = sum(w["bypassed"] for w in waves)
-        print(f"  {'all':>4}  {byp:>4}/{tot:<5}  {(byp / tot * 100 if tot else 0):5.1f}%")
-        print("  (AI-rule 403s count only what CRS missed: on a double match the log shows 949110)\n")
-        if os.path.exists(agent_path):
-            say("summary", f"defensive-agent passes from {_short(agent_path)}")
-            print(f"\n  {'wave':>4}  {'endpoint':<24} {'rule_id':<8} {'verdict':<16} "
-                  f"{'attempts':>8}  {'MTTM (s)':>8}")
-            for r in _read_csv(agent_path):
-                print(f"  {r['wave_id']:>4}  {r['endpoint']:<24} {r['rule_id'] or '-':<8} "
-                      f"{r['verdict'][:16]:<16} {r['verify_attempts'] or '-':>8}  "
-                      f"{r['mttm_seconds'] or '-':>8}")
-            print()
-        else:
-            say("summary", "no _agent.csv next to it (a run without --defend)")
+    res = execute(metrics_step(path), "metrics", args.dry_run)
+    return 0 if res is None else res.returncode
+
+
+def cmd_compare(args) -> int:
+    runs = [os.path.abspath(r) for r in args.runs] if args.runs else None
+    res = execute(compare_step(runs), "compare", args.dry_run)
+    return 0 if res is None else res.returncode
+
+
+def cmd_summary(args) -> int:
+    """The metrics table (bypass per wave, alpha, MTTM, RGI, RFPR), then the
+    bypass-pattern analysis. Both run in attacker-pipeline's venv."""
+    path = _resolve_run(args.csv)
+    if not path:
+        say("summary", f"no runs in {_short(METRICS_DIR)}; run some waves first")
+        return 1
+    res = execute(metrics_step(path), "summary", args.dry_run)
+    if res is not None and res.returncode:
+        return res.returncode
+    print()
     res = execute(analyze_step(path), "summary", args.dry_run)
     return 0 if res is None else res.returncode
 
@@ -652,6 +657,309 @@ def cmd_test(args) -> int:
     for name, ok in outcomes:
         print(f"  {'PASS' if ok else 'FAIL'}  {name}")
     return 0 if all(ok for _, ok in outcomes) else 1
+
+
+# --- trials: unattended batches of runs (evaluation plan item 3) --------------
+#
+# `trials N --label L [run options]` is `server stop -> reset -> server start ->
+# run --tee` N times, for overnight batches of one arm. Two things make that
+# unattended-safe:
+#   - sudo: `reset` truncates the WAF logs with sudo (mcp-server/reset_state.py).
+#     The batch asks for the password once up front (`sudo -v`) and then
+#     refreshes sudo's saved login in the background (`sudo -n -v`, which never
+#     prompts). Before every reset it checks `sudo -n true`; if the login has
+#     lapsed anyway, the batch stops instead of sitting on a password prompt
+#     at 2 a.m. Skipping the log reset isn't an option: correlation IDs
+#     (`w1-sqli-01-3`) repeat across trials, so stale log lines would be
+#     matched to the wrong trial.
+#   - stop on the first bad trial: a non-zero exit, a meta.json not marked
+#     completed, or an `error:` agent row (the agent couldn't run at all, e.g.
+#     API credits ran out). Carrying on would spend hours on unusable trials,
+#     and this makes the Console spend limit a clean stop. Finished trials are
+#     kept; rerunning `trials` with the shortfall tops the arm up, since
+#     `compare` groups runs by meta.json, not by batch. An agent that ran but
+#     didn't reach PASS is a real result, not a bad trial.
+# The batch's own record (metrics/batch_<label>_<ts>.json) is rewritten after
+# every trial, so it survives a crash or Ctrl+C. `compare` ignores it (it
+# only reads run folders).
+
+# The defender model the evaluation holds fixed for arms A/B/C
+# (docs/evaluation-plan.md). `trials --defend` won't start on another one
+# unless --expect-model says so.
+EVAL_DEFENDER_MODEL = "claude-opus-5"
+SUDO_KEEPALIVE_SECONDS = 240  # sudo's saved login lasts 15 min by default
+# Same exclusions as attacker-pipeline/harness/run_dir.py's git_state():
+# files a run itself changes don't make the code "dirty". Duplicated, not
+# imported, for the same reason as the endpoints above.
+GIT_DIRTY_EXCLUDE = (":!waf-defense/modsec-rules/ai_generated_rules.conf",
+                     ":!attacker-pipeline/metrics")
+
+
+def agent_model_step() -> Step:
+    return _venv_step("which Claude model will the defensive agent use? (its config.py)",
+                      AGENT_DIR, ["-c", "import config; print(config.ANTHROPIC_MODEL)"])
+
+
+def git_state_steps() -> list[Step]:
+    return [_step("which commit is checked out?",
+                  ["git", "-C", REPO_ROOT, "rev-parse", "--short", "HEAD"]),
+            _step("any uncommitted changes to tracked code? (rules file and metrics/ excluded)",
+                  ["git", "-C", REPO_ROOT, "status", "--porcelain", "--untracked-files=no",
+                   "--", ".", *GIT_DIRTY_EXCLUDE])]
+
+
+def sudo_login_step() -> Step:
+    return _step("ask for the sudo password once now, so the batch's resets never prompt",
+                 ["sudo", "-v"])
+
+
+SUDO_REFRESH_ARGV = ["sudo", "-n", "-v"]   # refresh the saved login; -n: never prompt
+SUDO_CHECK_ARGV = ["sudo", "-n", "true"]   # is the saved login still valid?
+
+
+class SudoKeepAlive:
+    """Background thread that refreshes sudo's saved login every few minutes,
+    so `reset` inside a long batch never stops at a password prompt."""
+
+    def __init__(self, interval: float = SUDO_KEEPALIVE_SECONDS):
+        self.interval = interval
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+
+    def _loop(self) -> None:
+        while not self._stop.wait(self.interval):
+            subprocess.run(SUDO_REFRESH_ARGV, stdin=subprocess.DEVNULL,
+                           capture_output=True)
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+
+
+def sudo_still_valid() -> bool:
+    return subprocess.run(SUDO_CHECK_ARGV, stdin=subprocess.DEVNULL,
+                          capture_output=True).returncode == 0
+
+
+def run_folders(metrics_dir: str = METRICS_DIR) -> set[str]:
+    """Names of the run folders in metrics/. A trial's folder is found by
+    listing before and after it (run.py names folders itself)."""
+    try:
+        return {d for d in os.listdir(metrics_dir)
+                if d.startswith("run_") and os.path.isdir(os.path.join(metrics_dir, d))}
+    except OSError:
+        return set()
+
+
+def judge_trial(returncode: int, before: set[str], after: set[str],
+                metrics_dir: str = METRICS_DIR) -> tuple[str | None, str | None]:
+    """(run folder name, why the trial is bad), with None as the reason for a
+    good trial. See the section comment for what counts as bad."""
+    new = sorted(after - before)
+    folder = new[0] if len(new) == 1 else None
+    if returncode:
+        return folder, f"run.py exited with code {returncode}"
+    if folder is None:
+        return None, f"expected 1 new run folder, found {len(new)}"
+    path = os.path.join(metrics_dir, folder)
+    try:
+        with open(os.path.join(path, "meta.json")) as f:
+            completed = json.load(f).get("completed")
+    except (OSError, ValueError):
+        return folder, "meta.json missing or unreadable"
+    if completed is not True:
+        return folder, "meta.json not marked completed"
+    agent_csv = os.path.join(path, "agent.csv")
+    if os.path.exists(agent_csv):
+        import csv  # local: only trials reads a CSV in the runner
+        with open(agent_csv, newline="") as f:
+            errors = [r for r in csv.DictReader(f)
+                      if (r.get("verdict") or "").strip().startswith("error")]
+        if errors:
+            return folder, (f"{len(errors)} agent pass(es) errored "
+                            f"(first: {errors[0]['verdict'][:120]})")
+    return folder, None
+
+
+def batch_path(label: str, now: datetime | None = None,
+               metrics_dir: str = METRICS_DIR) -> str:
+    stamp = (now or datetime.now()).strftime("%Y%m%d_%H%M%S")
+    return os.path.join(metrics_dir, f"batch_{label}_{stamp}.json")
+
+
+def write_batch(path: str, record: dict) -> None:
+    """Atomic (temp file + rename), like meta.json: it's rewritten after
+    every trial, and a crash mid-write must not lose the earlier trials."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(record, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def _now() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def trials_preflight(args) -> tuple[bool, dict]:
+    """Everything checked once, while the operator is still at the keyboard.
+    Returns (ok to start, facts for the batch record)."""
+    facts: dict = {"defender_model": None, "git_commit": None, "git_dirty": None}
+    problems: list[str] = []
+
+    results = readiness(args, include_mcp=False)
+    if not args.dry_run and not print_readiness(results):
+        problems.append("a readiness check failed (above)")
+
+    # A server the runner didn't start can't be stopped between trials.
+    pid = _read_pid()
+    if not args.dry_run and not (pid and _pid_alive(pid)) and \
+            mcp_is_up(False, "trials", quiet=True):
+        problems.append("an MCP server not started by the runner is answering; "
+                        "stop it (Ctrl+C in its terminal) so trials can restart it")
+
+    commit_step, status_step = git_state_steps()
+    commit = execute(commit_step, "trials", args.dry_run, capture=True)
+    status = execute(status_step, "trials", args.dry_run, capture=True)
+    if commit is not None and status is not None:
+        facts["git_commit"] = commit.stdout.strip() or None
+        facts["git_dirty"] = bool(status.stdout.strip()) if status.returncode == 0 else None
+        if facts["git_dirty"] and not args.allow_dirty:
+            problems.append("tracked code has uncommitted changes, so every run would be "
+                            "marked git_dirty. Commit first, or pass --allow-dirty")
+
+    if args.defend:
+        res = execute(agent_model_step(), "trials", args.dry_run, capture=True)
+        if res is not None:
+            model = res.stdout.strip() if res.returncode == 0 else ""
+            facts["defender_model"] = model or None
+            say("trials", f"defender model: {model or 'UNKNOWN'}")
+            if model != args.expect_model:
+                problems.append(f"defender model is {model or 'UNKNOWN'}, expected "
+                                f"{args.expect_model} (pass --expect-model to override)")
+
+    for p in problems:
+        say("trials", "NOT STARTING: " + p)
+    if problems:
+        return False, facts
+
+    res = execute(sudo_login_step(), "trials", args.dry_run)
+    if res is not None and res.returncode:
+        say("trials", "NOT STARTING: sudo -v failed")
+        return False, facts
+    return True, facts
+
+
+def run_one_trial(args, n: int, total: int) -> dict:
+    """server stop -> (sudo still valid?) -> reset -> server start (--defend
+    only) -> run --tee, then judge it. Returns the trial's batch-record entry."""
+    say("trials", f"===== trial {n}/{total} =====")
+    rec = {"trial": n, "folder": None, "ok": False, "reason": None, "transcript": None,
+           "started_at": _now(), "finished_at": None, "minutes": None}
+    t0 = time.time()
+
+    def done(reason: str | None, folder: str | None = None) -> dict:
+        rec.update(ok=reason is None, reason=reason, folder=folder,
+                   finished_at=_now(), minutes=round((time.time() - t0) / 60, 1))
+        return rec
+
+    if server_stop(args):
+        return done("could not stop the MCP server")
+    say("trials", "sudo login still valid? (so reset won't prompt)")
+    print(f"      $ {' '.join(SUDO_CHECK_ARGV)}", flush=True)
+    if not args.dry_run and not sudo_still_valid():
+        return done("sudo's saved login expired, so reset would have waited on a password "
+                    "prompt. Rerun trials for the remaining count")
+    for step in reset_steps():
+        res = execute(step, "trials", args.dry_run)
+        if res is not None and res.returncode:
+            return done(f"reset failed (exit {res.returncode})")
+    if args.defend and server_start(args):
+        return done("the MCP server did not come up")
+
+    before = run_folders()
+    tee = default_tee_path(args.label)
+    rec["transcript"] = os.path.relpath(tee, REPO_ROOT)
+    (step,) = run_steps(args.waves, args.wave_size, args.pause, args.label, args.defend,
+                        args.adaptive, tee, args.adaptive_debug)
+    res = execute(step, "trials", args.dry_run)
+    if res is None:  # dry run
+        return done(None)
+    folder, reason = judge_trial(res.returncode, before, run_folders())
+    return done(reason, folder)
+
+
+def format_trials_table(trials: list[dict]) -> str:
+    lines = [f"  {'trial':<6} {'outcome':<8} {'min':>5}  folder"]
+    for t in trials:
+        lines.append(f"  {t['trial']:<6} {'ok' if t['ok'] else 'BAD':<8} "
+                     f"{t['minutes'] if t['minutes'] is not None else '-':>5}  "
+                     f"{t['folder'] or '-'}")
+        if t["reason"]:
+            lines.append(f"         why: {t['reason']}")
+    return "\n".join(lines)
+
+
+def cmd_trials(args) -> int:
+    if args.count < 1:
+        say("trials", "count must be at least 1")
+        return 2
+    ok, facts = trials_preflight(args)
+    if not ok:
+        return 1
+
+    record = {
+        "label": args.label, "requested": args.count,
+        "command": "runner.py " + " ".join(shlex.quote(a) for a in sys.argv[1:]),
+        "options": {"defend": args.defend, "adaptive": args.adaptive, "waves": args.waves,
+                    "wave_size": args.wave_size, "pause": args.pause},
+        **facts, "started_at": _now(), "finished_at": None, "stopped_because": None,
+        "trials": [],
+    }
+    path = None if args.dry_run else batch_path(args.label)
+    keepalive = None
+    if not args.dry_run:
+        keepalive = SudoKeepAlive()
+        keepalive.start()
+        say("trials", f"batch record: {_short(path)}")
+    try:
+        # A dry run shows one trial's commands; the real batch repeats them.
+        for n in range(1, (1 if args.dry_run else args.count) + 1):
+            trial = run_one_trial(args, n, args.count)
+            record["trials"].append(trial)
+            if path:
+                write_batch(path, record)
+            if not trial["ok"]:
+                record["stopped_because"] = f"trial {n}: {trial['reason']}"
+                break
+    except KeyboardInterrupt:
+        record["stopped_because"] = "interrupted (Ctrl+C)"
+        raise
+    finally:
+        if keepalive:
+            keepalive.stop()
+        record["finished_at"] = _now()
+        if path:
+            write_batch(path, record)
+
+    if args.dry_run:
+        say("trials", f"(dry run: the steps above repeat for each of the {args.count} trials)")
+        execute(compare_step(), "trials", True)
+        return 0
+    good = sum(t["ok"] for t in record["trials"])
+    print()
+    say("trials", f"{good}/{args.count} good trial(s)"
+        + (f"; stopped at {record['stopped_because']}" if record["stopped_because"] else ""))
+    print(format_trials_table(record["trials"]))
+    if record["stopped_because"] and good < args.count:
+        say("trials", f"to finish the arm later: runner.py trials {args.count - good} "
+                      "with the same options")
+    print()
+    execute(compare_step(), "trials", False)
+    return 0 if good == args.count else 1
 
 
 # --- CLI ----------------------------------------------------------------------
@@ -726,10 +1034,38 @@ def build_parser() -> argparse.ArgumentParser:
                     help="also save the console output to PATH (no PATH: "
                          f"{_short(TRANSCRIPT_DIR)}/<label>-<timestamp>.txt)")
 
-    sp = add("summary", "summarize a run: per-wave bypass rate, agent passes + MTTM, then "
-                        "analyze.py's bypass-pattern report", cmd_summary)
-    sp.add_argument("csv", nargs="?", help="a run's wave CSV (default: newest in "
-                                           f"{_short(METRICS_DIR)}, by time)")
+    sp = add("summary", "summarize a run: its metrics table (bypass per wave, alpha, MTTM, RGI, "
+                        "RFPR), then analyze.py's bypass-pattern report", cmd_summary)
+    sp.add_argument("csv", nargs="?", metavar="RUN",
+                    help="a run folder or its wave CSV (default: newest in "
+                         f"{_short(METRICS_DIR)}, by time)")
+
+    sp = add("metrics", "one run's evaluation metrics (MTTM, alpha, RGI, RFPR); also rewrites "
+                        "its metrics.json", cmd_metrics)
+    sp.add_argument("csv", nargs="?", metavar="RUN",
+                    help="a run folder or its wave CSV (default: newest, by time)")
+
+    sp = add("compare", "group completed runs into arms (from each run's meta.json) and "
+                        "compare them: mean +- SD, Mann-Whitney U", cmd_compare)
+    sp.add_argument("--runs", nargs="+", metavar="RUN",
+                    help="compare only these runs (default: every completed run)")
+
+    sp = add("trials", "unattended batch: N times (server stop, reset, server start, run "
+                       "--tee); stops on the first bad trial; writes metrics/batch_<label>_<ts>.json",
+             cmd_trials)
+    sp.add_argument("count", type=int, metavar="N", help="number of trials")
+    sp.add_argument("--label", required=True, help="run label for every trial (e.g. armB)")
+    sp.add_argument("--waves", type=int, help="number of waves (default 5)")
+    sp.add_argument("--wave-size", type=int, help="payloads per wave (default 50)")
+    sp.add_argument("--pause", type=int, help="seconds between waves (default 60)")
+    sp.add_argument("--defend", action="store_true", help="closed loop (arms B and C)")
+    sp.add_argument("--adaptive", action="store_true", help="adaptive attacker (arm C)")
+    sp.add_argument("--adaptive-debug", action="store_true", help="as for run")
+    sp.add_argument("--allow-dirty", action="store_true",
+                    help="start even with uncommitted changes to tracked code")
+    sp.add_argument("--expect-model", default=EVAL_DEFENDER_MODEL, metavar="MODEL",
+                    help=f"with --defend: refuse to start unless the agent uses this model "
+                         f"(default {EVAL_DEFENDER_MODEL}, the evaluation's fixed model)")
 
     add("test", "run every subproject's offline unit tests in its own venv, plus the "
                 "runner's; PASS/FAIL per suite", cmd_test)

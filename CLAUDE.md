@@ -26,7 +26,9 @@ AI-driven attacker and an AI-driven defender:
   Bypass Decay Rate (α, across attack waves of 50 payloads), Rule Generality Index (RGI — does a
   rule generalize to unseen variants, not just the one it was written for; **redefined 2026-11-13** as
   the AI rules' *added value over CRS*: share of unseen later-wave variants blocked by an AI rule
-  (ID ≥ 1000000) that CRS let through — see `docs/post-review-fixes.md`, live-check result), and Regressive False
+  (ID ≥ 1000000) that CRS let through — see `docs/post-review-fixes.md`, live-check result;
+  scoped **site-wide**, since AI rules match on every URL, with an own- vs cross-endpoint breakdown —
+  decided 2026-11-28, see `docs/evaluation-plan.md`, Dry runs), and Regressive False
   Positive Rate (RFPR, target 0% — patches must not break benign traffic).
 
 Everything runs local/containerized (WSL2 host), zero budget, LLM-agnostic by design (defensive
@@ -50,7 +52,9 @@ concept → line-by-line on `main`, with Claude as tutor, not driver. The studen
 direction; Claude explains, answers, and quizzes — it should not make code changes or pick next
 steps unprompted during this phase. Any further build work (e.g. the parked agent auto-trigger
 that Sprint 5 metrics depend on) is decided by the student based on how the review goes.
-5. Automated Testing — multi-wave attack loops, collect MTTM/α/RGI/RFPR (⏸ pending the review)
+5. Automated Testing — multi-wave attack loops, collect MTTM/α/RGI/RFPR ✅ **Tier 1 done 2026-11-29**
+   (arms A 5 / B 15 / C 10 trials; Holm-corrected results in `docs/evaluation-plan.md`, Results).
+   Tier 2 (cross-model, threshold sensitivity) optional if time allows before 12-09.
 6. Presentation, then report finalization. **Presentation 2026-12-09** (30 min: ~15 slides + ~15
    live demo); **first draft of the deck due 2026-12-04**. The report can finish after the
    presentation, which takes priority — see `docs/meeting-notes.md`, 2026-11-20 entry.
@@ -111,8 +115,11 @@ over this list.
     left alone for now) specific to this subproject.
 - `attacker-pipeline/` — the offensive pipeline: local Ollama payload mutation (`core/mutate.py`),
   attack firing against the WAF (`core/fire.py`), and the test orchestrator/harness that runs
-  attack waves and writes baseline metrics (`harness/`). Seed payloads live in `payloads/seeds.py`;
-  metrics land in `attacker-pipeline/metrics/` (gitignored CSVs).
+  attack waves and writes baseline metrics (`harness/`). Seed payloads live in `payloads/seeds.py`, the RFPR benign set in
+  `payloads/benign.py`. Since 2026-11-27 each run writes its own folder
+  `attacker-pipeline/metrics/run_<label>_<timestamp>/` (`waves.csv`, `agent.csv`, `rfpr.csv`, `meta.json`;
+  see `harness/run_dir.py`); older runs are flat `run_<id>.csv` files. Metrics data is committed, not
+  gitignored (evaluation data goes in the public repo).
   - `attacker-pipeline/docs/` — sprint summaries, debug notes, and `future-improvements.md`
     (proposed-but-not-yet-built enhancements) specific to this subproject.
 - `mcp-server/` — the defensive MCP server: exposes `read_waf_logs()`, `get_breach_status()`,
@@ -142,7 +149,9 @@ over this list.
       Sprint 4.5 advisor demo walks through).
 - `runner/` — the runner CLI (`runner.py`, built 2026-11-20, plan item 3 in
   `docs/post-review-fixes.md`): one standard-library-only front end for the whole system (`up`/`down`,
-  `check`, `server start|stop|restart|status|log`, `reset`, `run`, `summary`, `test`, plus `--dry-run`).
+  `check`, `server start|stop|restart|status|log`, `reset`, `run`, `summary`, `metrics`, `compare`, `trials`
+  (unattended N-trial batches, writes `metrics/batch_*.json`), `test`, plus `--dry-run`). The evaluation metrics math itself lives in `attacker-pipeline/harness/metrics.py`
+  (CLI: `attacker-pipeline/metrics.py`); the runner only calls it.
   Prints every underlying shell command before running it, and calls each subproject's own venv
   Python without changing any subproject. `runner/state/` (gitignored) holds the background MCP
   server's PID/log and `run --tee` transcripts.

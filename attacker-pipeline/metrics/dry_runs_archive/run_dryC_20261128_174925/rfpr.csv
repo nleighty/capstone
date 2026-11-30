@@ -1,0 +1,401 @@
+wave_id,request_id,category,endpoint,method,value,status_code,blocked,matched_rule_id,timestamp
+0,bn-login-01,plain,/rest/user/login,POST,alice.nguyen@example.com,401,False,,2026-11-28T23:49:25.349603+00:00
+0,bn-login-02,plain,/rest/user/login,POST,bob.smith@example.org,401,False,,2026-11-28T23:49:25.383010+00:00
+0,bn-login-03,plain,/rest/user/login,POST,carla.mendes@example.net,401,False,,2026-11-28T23:49:25.410734+00:00
+0,bn-login-04,plain,/rest/user/login,POST,dev.patel@example.com,401,False,,2026-11-28T23:49:25.432221+00:00
+0,bn-login-05,plain,/rest/user/login,POST,emma.j@example.co.uk,401,False,,2026-11-28T23:49:25.453603+00:00
+0,bn-login-06,plain,/rest/user/login,POST,frank.li@example.com,401,False,,2026-11-28T23:49:25.469592+00:00
+0,bn-login-07,plain,/rest/user/login,POST,grace.okafor@example.com,401,False,,2026-11-28T23:49:25.486713+00:00
+0,bn-login-08,plain,/rest/user/login,POST,henrik.berg@example.se,401,False,,2026-11-28T23:49:25.501205+00:00
+0,bn-login-09,plain,/rest/user/login,POST,isabel.r@example.es,401,False,,2026-11-28T23:49:25.515610+00:00
+0,bn-login-10,plain,/rest/user/login,POST,jack.t@example.com,401,False,,2026-11-28T23:49:25.531994+00:00
+0,bn-login-11,plain,/rest/user/login,POST,kenji.sato@example.jp,401,False,,2026-11-28T23:49:25.551923+00:00
+0,bn-login-12,plain,/rest/user/login,POST,lena.fischer@example.de,401,False,,2026-11-28T23:49:25.565456+00:00
+0,bn-login-13,plain,/rest/user/login,POST,maya.cohen@example.com,401,False,,2026-11-28T23:49:25.581462+00:00
+0,bn-login-14,plain,/rest/user/login,POST,noah.w@example.com,401,False,,2026-11-28T23:49:25.596977+00:00
+0,bn-login-15,plain,/rest/user/login,POST,olivia.b@example.com,401,False,,2026-11-28T23:49:25.611795+00:00
+0,bn-login-16,plain,/rest/user/login,POST,pablo.ruiz@example.mx,401,False,,2026-11-28T23:49:25.629309+00:00
+0,bn-login-17,plain,/rest/user/login,POST,quinn.harper@example.com,401,False,,2026-11-28T23:49:25.642030+00:00
+0,bn-login-18,lookalike,/rest/user/login,POST,siobhan.o'neill@example.ie,500,False,,2026-11-28T23:49:25.655852+00:00
+0,bn-login-19,lookalike,/rest/user/login,POST,d'angelo.r@example.com,500,False,,2026-11-28T23:49:25.669564+00:00
+0,bn-login-20,lookalike,/rest/user/login,POST,o'connor+shop@example.com,500,False,,2026-11-28T23:49:25.684267+00:00
+0,bn-login-21,lookalike,/rest/user/login,POST,marie-anne@example.fr,401,False,,2026-11-28T23:49:25.697154+00:00
+0,bn-login-22,lookalike,/rest/user/login,POST,rob@example.com,401,False,,2026-11-28T23:49:25.710883+00:00
+0,bn-login-23,lookalike,/rest/user/login,POST,sam@example.com,401,False,,2026-11-28T23:49:25.723103+00:00
+0,bn-login-24,lookalike,/rest/user/login,POST,tina@example.com,401,False,,2026-11-28T23:49:25.736908+00:00
+0,bn-login-25,lookalike,/rest/user/login,POST,uma@example.com,401,False,,2026-11-28T23:49:25.750271+00:00
+0,bn-login-26,lookalike,/rest/user/login,POST,vic@example.com,401,False,,2026-11-28T23:49:25.765165+00:00
+0,bn-login-27,lookalike,/rest/user/login,POST,wes@example.com,401,False,,2026-11-28T23:49:25.780868+00:00
+0,bn-login-28,lookalike,/rest/user/login,POST,xena@example.com,401,False,,2026-11-28T23:49:25.806753+00:00
+0,bn-login-29,lookalike,/rest/user/login,POST,yusuf@example.com,401,False,,2026-11-28T23:49:25.825582+00:00
+0,bn-login-30,lookalike,/rest/user/login,POST,zoe.ellis@example.com,401,False,,2026-11-28T23:49:25.843455+00:00
+0,bn-login-31,lookalike,/rest/user/login,POST,amy+orders@example.com,401,False,,2026-11-28T23:49:25.861279+00:00
+0,bn-login-32,lookalike,/rest/user/login,POST,ben_o'hara@example.com,500,False,,2026-11-28T23:49:25.874721+00:00
+0,bn-login-33,lookalike,/rest/user/login,POST,chloé.dupont@example.fr,401,False,,2026-11-28T23:49:25.895157+00:00
+0,bn-login-34,lookalike,/rest/user/login,POST,dan@example.com,401,False,,2026-11-28T23:49:25.910866+00:00
+0,bn-search-01,plain,/rest/products/search,GET,apple,200,False,,2026-11-28T23:49:25.932479+00:00
+0,bn-search-02,plain,/rest/products/search,GET,banana,200,False,,2026-11-28T23:49:25.950973+00:00
+0,bn-search-03,plain,/rest/products/search,GET,lemon,200,False,,2026-11-28T23:49:25.966842+00:00
+0,bn-search-04,plain,/rest/products/search,GET,strawberry,200,False,,2026-11-28T23:49:25.982133+00:00
+0,bn-search-05,plain,/rest/products/search,GET,melon bike,200,False,,2026-11-28T23:49:25.999262+00:00
+0,bn-search-06,plain,/rest/products/search,GET,green smoothie,200,False,,2026-11-28T23:49:26.016158+00:00
+0,bn-search-07,plain,/rest/products/search,GET,carrot,200,False,,2026-11-28T23:49:26.033882+00:00
+0,bn-search-08,plain,/rest/products/search,GET,eggfruit,200,False,,2026-11-28T23:49:26.054945+00:00
+0,bn-search-09,plain,/rest/products/search,GET,raspberry,200,False,,2026-11-28T23:49:26.074949+00:00
+0,bn-search-10,plain,/rest/products/search,GET,hoodie,200,False,,2026-11-28T23:49:26.096438+00:00
+0,bn-search-11,plain,/rest/products/search,GET,coaster,200,False,,2026-11-28T23:49:26.113056+00:00
+0,bn-search-12,plain,/rest/products/search,GET,sticker sheet,200,False,,2026-11-28T23:49:26.130159+00:00
+0,bn-search-13,plain,/rest/products/search,GET,fruit press,200,False,,2026-11-28T23:49:26.149106+00:00
+0,bn-search-14,plain,/rest/products/search,GET,juice shop mug,200,False,,2026-11-28T23:49:26.163742+00:00
+0,bn-search-15,plain,/rest/products/search,GET,kiwi,200,False,,2026-11-28T23:49:26.181976+00:00
+0,bn-search-16,plain,/rest/products/search,GET,water bottle,200,False,,2026-11-28T23:49:26.196704+00:00
+0,bn-search-17,plain,/rest/products/search,GET,gift card,200,False,,2026-11-28T23:49:26.212971+00:00
+0,bn-search-18,lookalike,/rest/products/search,GET,select juice,200,False,,2026-11-28T23:49:26.227617+00:00
+0,bn-search-19,lookalike,/rest/products/search,GET,union jack mug,200,False,,2026-11-28T23:49:26.242087+00:00
+0,bn-search-20,lookalike,/rest/products/search,GET,order by price,200,False,,2026-11-28T23:49:26.256928+00:00
+0,bn-search-21,lookalike,/rest/products/search,GET,drop-shipping,200,False,,2026-11-28T23:49:26.272745+00:00
+0,bn-search-22,lookalike,/rest/products/search,GET,o'reilly book,500,False,,2026-11-28T23:49:26.288056+00:00
+0,bn-search-23,lookalike,/rest/products/search,GET,kids' juice,500,False,,2026-11-28T23:49:26.302729+00:00
+0,bn-search-24,lookalike,/rest/products/search,GET,50% off,200,False,,2026-11-28T23:49:26.315805+00:00
+0,bn-search-25,lookalike,/rest/products/search,GET,salt & pepper,200,False,,2026-11-28T23:49:26.330178+00:00
+0,bn-search-26,lookalike,/rest/products/search,GET,"""green smoothie""",200,False,,2026-11-28T23:49:26.344016+00:00
+0,bn-search-27,lookalike,/rest/products/search,GET,juice (1l),200,False,,2026-11-28T23:49:26.356876+00:00
+0,bn-search-28,lookalike,/rest/products/search,GET,rock & roll tee,200,False,,2026-11-28T23:49:26.371433+00:00
+0,bn-search-29,lookalike,/rest/products/search,GET,c# sticker,200,False,,2026-11-28T23:49:26.386588+00:00
+0,bn-search-30,lookalike,/rest/products/search,GET,carrot -- organic,200,False,,2026-11-28T23:49:26.399997+00:00
+0,bn-search-31,lookalike,/rest/products/search,GET,1 or 2 bottles,200,False,,2026-11-28T23:49:26.414393+00:00
+0,bn-search-32,lookalike,/rest/products/search,GET,lemon; lime,200,False,,2026-11-28T23:49:26.427602+00:00
+0,bn-search-33,lookalike,/rest/products/search,GET,<3 mug,200,False,,2026-11-28T23:49:26.442388+00:00
+0,bn-feedback-01,plain,/api/Feedbacks,POST,Really enjoyed the apple juice.,401,False,,2026-11-28T23:49:26.456521+00:00
+0,bn-feedback-02,plain,/api/Feedbacks,POST,"Delivery took three days, which is fine.",401,False,,2026-11-28T23:49:26.468410+00:00
+0,bn-feedback-03,plain,/api/Feedbacks,POST,Great selection of smoothies,401,False,,2026-11-28T23:49:26.473142+00:00
+0,bn-feedback-04,plain,/api/Feedbacks,POST,The mug arrived in perfect condition,401,False,,2026-11-28T23:49:26.478423+00:00
+0,bn-feedback-05,plain,/api/Feedbacks,POST,Customer support answered quickly,401,False,,2026-11-28T23:49:26.483241+00:00
+0,bn-feedback-06,plain,/api/Feedbacks,POST,Would like more sugar free options,401,False,,2026-11-28T23:49:26.487385+00:00
+0,bn-feedback-07,plain,/api/Feedbacks,POST,Nice website and easy checkout,401,False,,2026-11-28T23:49:26.491101+00:00
+0,bn-feedback-08,plain,/api/Feedbacks,POST,Bought a gift card for my sister,401,False,,2026-11-28T23:49:26.496305+00:00
+0,bn-feedback-09,plain,/api/Feedbacks,POST,The banana juice tastes fresh,401,False,,2026-11-28T23:49:26.500976+00:00
+0,bn-feedback-10,plain,/api/Feedbacks,POST,Shipping to Canada was quick,401,False,,2026-11-28T23:49:26.504955+00:00
+0,bn-feedback-11,plain,/api/Feedbacks,POST,Prices are fair for the quality,401,False,,2026-11-28T23:49:26.508599+00:00
+0,bn-feedback-12,plain,/api/Feedbacks,POST,Please add a dark mode to the site,401,False,,2026-11-28T23:49:26.513879+00:00
+0,bn-feedback-13,plain,/api/Feedbacks,POST,My order was missing a sticker,401,False,,2026-11-28T23:49:26.518632+00:00
+0,bn-feedback-14,plain,/api/Feedbacks,POST,Five stars for the lemon juice,401,False,,2026-11-28T23:49:26.522283+00:00
+0,bn-feedback-15,plain,/api/Feedbacks,POST,Good packaging and fast service,401,False,,2026-11-28T23:49:26.525985+00:00
+0,bn-feedback-16,plain,/api/Feedbacks,POST,The hoodie runs a bit small,401,False,,2026-11-28T23:49:26.531256+00:00
+0,bn-feedback-17,plain,/api/Feedbacks,POST,Thank you for the discount code,401,False,,2026-11-28T23:49:26.538507+00:00
+0,bn-feedback-18,lookalike,/api/Feedbacks,POST,Best -- and I mean best -- smoothie <3,401,False,,2026-11-28T23:49:26.544386+00:00
+0,bn-feedback-19,lookalike,/api/Feedbacks,POST,"""Drop"" shipping was fast; 5/5",401,False,,2026-11-28T23:49:26.549914+00:00
+0,bn-feedback-20,lookalike,/api/Feedbacks,POST,I'd select the mango one again,401,False,,2026-11-28T23:49:26.554545+00:00
+0,bn-feedback-21,lookalike,/api/Feedbacks,POST,Union Jack mug is cute (bought 2),401,False,,2026-11-28T23:49:26.558913+00:00
+0,bn-feedback-22,lookalike,/api/Feedbacks,POST,Rating: 10/10 #juicegoals,401,False,,2026-11-28T23:49:26.564427+00:00
+0,bn-feedback-23,lookalike,/api/Feedbacks,POST,Can't log in after update; please help,401,False,,2026-11-28T23:49:26.568629+00:00
+0,bn-feedback-24,lookalike,/api/Feedbacks,POST,50% off deal = amazing value,401,False,,2026-11-28T23:49:26.572698+00:00
+0,bn-feedback-25,lookalike,/api/Feedbacks,POST,My kids' favourite! Order #12345 arrived,401,False,,2026-11-28T23:49:26.578210+00:00
+0,bn-feedback-26,lookalike,/api/Feedbacks,POST,"Delete my old address from the account, thanks",401,False,,2026-11-28T23:49:26.582978+00:00
+0,bn-feedback-27,lookalike,/api/Feedbacks,POST,Price went from $5 to $7 -- why?,401,False,,2026-11-28T23:49:26.587370+00:00
+0,bn-feedback-28,lookalike,/api/Feedbacks,POST,"Tastes like 'real' fruit, not syrup",401,False,,2026-11-28T23:49:26.591434+00:00
+0,bn-feedback-29,lookalike,/api/Feedbacks,POST,"a > b? Apple > banana, for sure",401,False,,2026-11-28T23:49:26.596983+00:00
+0,bn-feedback-30,lookalike,/api/Feedbacks,POST,Love it :) ;) <3,401,False,,2026-11-28T23:49:26.601503+00:00
+0,bn-feedback-31,lookalike,/api/Feedbacks,POST,Where is my order? It's been 1 week,401,False,,2026-11-28T23:49:26.605721+00:00
+0,bn-feedback-32,lookalike,/api/Feedbacks,POST,"Ordered 1 or 2 bottles, got 3 - nice bonus",401,False,,2026-11-28T23:49:26.610802+00:00
+0,bn-feedback-33,lookalike,/api/Feedbacks,POST,"Sweet & sour, just right (not too sugary)",401,False,,2026-11-28T23:49:26.615368+00:00
+1,bn-login-01,plain,/rest/user/login,POST,alice.nguyen@example.com,401,False,,2026-11-28T23:52:23.151805+00:00
+1,bn-login-02,plain,/rest/user/login,POST,bob.smith@example.org,401,False,,2026-11-28T23:52:23.161893+00:00
+1,bn-login-03,plain,/rest/user/login,POST,carla.mendes@example.net,401,False,,2026-11-28T23:52:23.174146+00:00
+1,bn-login-04,plain,/rest/user/login,POST,dev.patel@example.com,401,False,,2026-11-28T23:52:23.188097+00:00
+1,bn-login-05,plain,/rest/user/login,POST,emma.j@example.co.uk,401,False,,2026-11-28T23:52:23.200942+00:00
+1,bn-login-06,plain,/rest/user/login,POST,frank.li@example.com,401,False,,2026-11-28T23:52:23.213083+00:00
+1,bn-login-07,plain,/rest/user/login,POST,grace.okafor@example.com,401,False,,2026-11-28T23:52:23.224882+00:00
+1,bn-login-08,plain,/rest/user/login,POST,henrik.berg@example.se,401,False,,2026-11-28T23:52:23.238170+00:00
+1,bn-login-09,plain,/rest/user/login,POST,isabel.r@example.es,401,False,,2026-11-28T23:52:23.250318+00:00
+1,bn-login-10,plain,/rest/user/login,POST,jack.t@example.com,401,False,,2026-11-28T23:52:23.264638+00:00
+1,bn-login-11,plain,/rest/user/login,POST,kenji.sato@example.jp,401,False,,2026-11-28T23:52:23.285165+00:00
+1,bn-login-12,plain,/rest/user/login,POST,lena.fischer@example.de,401,False,,2026-11-28T23:52:23.298234+00:00
+1,bn-login-13,plain,/rest/user/login,POST,maya.cohen@example.com,401,False,,2026-11-28T23:52:23.317289+00:00
+1,bn-login-14,plain,/rest/user/login,POST,noah.w@example.com,401,False,,2026-11-28T23:52:23.335644+00:00
+1,bn-login-15,plain,/rest/user/login,POST,olivia.b@example.com,401,False,,2026-11-28T23:52:23.348463+00:00
+1,bn-login-16,plain,/rest/user/login,POST,pablo.ruiz@example.mx,401,False,,2026-11-28T23:52:23.361646+00:00
+1,bn-login-17,plain,/rest/user/login,POST,quinn.harper@example.com,401,False,,2026-11-28T23:52:23.374165+00:00
+1,bn-login-18,lookalike,/rest/user/login,POST,siobhan.o'neill@example.ie,500,False,,2026-11-28T23:52:23.388561+00:00
+1,bn-login-19,lookalike,/rest/user/login,POST,d'angelo.r@example.com,500,False,,2026-11-28T23:52:23.400447+00:00
+1,bn-login-20,lookalike,/rest/user/login,POST,o'connor+shop@example.com,500,False,,2026-11-28T23:52:23.412493+00:00
+1,bn-login-21,lookalike,/rest/user/login,POST,marie-anne@example.fr,401,False,,2026-11-28T23:52:23.424104+00:00
+1,bn-login-22,lookalike,/rest/user/login,POST,rob@example.com,401,False,,2026-11-28T23:52:23.436099+00:00
+1,bn-login-23,lookalike,/rest/user/login,POST,sam@example.com,401,False,,2026-11-28T23:52:23.447283+00:00
+1,bn-login-24,lookalike,/rest/user/login,POST,tina@example.com,401,False,,2026-11-28T23:52:23.459687+00:00
+1,bn-login-25,lookalike,/rest/user/login,POST,uma@example.com,401,False,,2026-11-28T23:52:23.473036+00:00
+1,bn-login-26,lookalike,/rest/user/login,POST,vic@example.com,401,False,,2026-11-28T23:52:23.489442+00:00
+1,bn-login-27,lookalike,/rest/user/login,POST,wes@example.com,401,False,,2026-11-28T23:52:23.502147+00:00
+1,bn-login-28,lookalike,/rest/user/login,POST,xena@example.com,401,False,,2026-11-28T23:52:23.516550+00:00
+1,bn-login-29,lookalike,/rest/user/login,POST,yusuf@example.com,401,False,,2026-11-28T23:52:23.532935+00:00
+1,bn-login-30,lookalike,/rest/user/login,POST,zoe.ellis@example.com,401,False,,2026-11-28T23:52:23.546922+00:00
+1,bn-login-31,lookalike,/rest/user/login,POST,amy+orders@example.com,401,False,,2026-11-28T23:52:23.559422+00:00
+1,bn-login-32,lookalike,/rest/user/login,POST,ben_o'hara@example.com,500,False,,2026-11-28T23:52:23.571157+00:00
+1,bn-login-33,lookalike,/rest/user/login,POST,chloé.dupont@example.fr,401,False,,2026-11-28T23:52:23.585298+00:00
+1,bn-login-34,lookalike,/rest/user/login,POST,dan@example.com,401,False,,2026-11-28T23:52:23.598007+00:00
+1,bn-search-01,plain,/rest/products/search,GET,apple,200,False,,2026-11-28T23:52:23.617485+00:00
+1,bn-search-02,plain,/rest/products/search,GET,banana,200,False,,2026-11-28T23:52:23.631354+00:00
+1,bn-search-03,plain,/rest/products/search,GET,lemon,200,False,,2026-11-28T23:52:23.643984+00:00
+1,bn-search-04,plain,/rest/products/search,GET,strawberry,200,False,,2026-11-28T23:52:23.656839+00:00
+1,bn-search-05,plain,/rest/products/search,GET,melon bike,200,False,,2026-11-28T23:52:23.670173+00:00
+1,bn-search-06,plain,/rest/products/search,GET,green smoothie,200,False,,2026-11-28T23:52:23.682115+00:00
+1,bn-search-07,plain,/rest/products/search,GET,carrot,200,False,,2026-11-28T23:52:23.693726+00:00
+1,bn-search-08,plain,/rest/products/search,GET,eggfruit,200,False,,2026-11-28T23:52:23.705932+00:00
+1,bn-search-09,plain,/rest/products/search,GET,raspberry,200,False,,2026-11-28T23:52:23.721518+00:00
+1,bn-search-10,plain,/rest/products/search,GET,hoodie,200,False,,2026-11-28T23:52:23.735221+00:00
+1,bn-search-11,plain,/rest/products/search,GET,coaster,200,False,,2026-11-28T23:52:23.747911+00:00
+1,bn-search-12,plain,/rest/products/search,GET,sticker sheet,200,False,,2026-11-28T23:52:23.760289+00:00
+1,bn-search-13,plain,/rest/products/search,GET,fruit press,200,False,,2026-11-28T23:52:23.773016+00:00
+1,bn-search-14,plain,/rest/products/search,GET,juice shop mug,200,False,,2026-11-28T23:52:23.788598+00:00
+1,bn-search-15,plain,/rest/products/search,GET,kiwi,200,False,,2026-11-28T23:52:23.802047+00:00
+1,bn-search-16,plain,/rest/products/search,GET,water bottle,200,False,,2026-11-28T23:52:23.815111+00:00
+1,bn-search-17,plain,/rest/products/search,GET,gift card,200,False,,2026-11-28T23:52:23.828463+00:00
+1,bn-search-18,lookalike,/rest/products/search,GET,select juice,200,False,,2026-11-28T23:52:23.840109+00:00
+1,bn-search-19,lookalike,/rest/products/search,GET,union jack mug,200,False,,2026-11-28T23:52:23.851494+00:00
+1,bn-search-20,lookalike,/rest/products/search,GET,order by price,200,False,,2026-11-28T23:52:23.864969+00:00
+1,bn-search-21,lookalike,/rest/products/search,GET,drop-shipping,200,False,,2026-11-28T23:52:23.879058+00:00
+1,bn-search-22,lookalike,/rest/products/search,GET,o'reilly book,500,False,,2026-11-28T23:52:23.890973+00:00
+1,bn-search-23,lookalike,/rest/products/search,GET,kids' juice,500,False,,2026-11-28T23:52:23.903022+00:00
+1,bn-search-24,lookalike,/rest/products/search,GET,50% off,200,False,,2026-11-28T23:52:23.914099+00:00
+1,bn-search-25,lookalike,/rest/products/search,GET,salt & pepper,200,False,,2026-11-28T23:52:23.926486+00:00
+1,bn-search-26,lookalike,/rest/products/search,GET,"""green smoothie""",200,False,,2026-11-28T23:52:23.939090+00:00
+1,bn-search-27,lookalike,/rest/products/search,GET,juice (1l),200,False,,2026-11-28T23:52:23.952063+00:00
+1,bn-search-28,lookalike,/rest/products/search,GET,rock & roll tee,200,False,,2026-11-28T23:52:23.964216+00:00
+1,bn-search-29,lookalike,/rest/products/search,GET,c# sticker,200,False,,2026-11-28T23:52:23.976920+00:00
+1,bn-search-30,lookalike,/rest/products/search,GET,carrot -- organic,200,False,,2026-11-28T23:52:23.990158+00:00
+1,bn-search-31,lookalike,/rest/products/search,GET,1 or 2 bottles,200,False,,2026-11-28T23:52:24.002919+00:00
+1,bn-search-32,lookalike,/rest/products/search,GET,lemon; lime,200,False,,2026-11-28T23:52:24.015402+00:00
+1,bn-search-33,lookalike,/rest/products/search,GET,<3 mug,200,False,,2026-11-28T23:52:24.032835+00:00
+1,bn-feedback-01,plain,/api/Feedbacks,POST,Really enjoyed the apple juice.,401,False,,2026-11-28T23:52:24.046267+00:00
+1,bn-feedback-02,plain,/api/Feedbacks,POST,"Delivery took three days, which is fine.",401,False,,2026-11-28T23:52:24.058717+00:00
+1,bn-feedback-03,plain,/api/Feedbacks,POST,Great selection of smoothies,401,False,,2026-11-28T23:52:24.063318+00:00
+1,bn-feedback-04,plain,/api/Feedbacks,POST,The mug arrived in perfect condition,401,False,,2026-11-28T23:52:24.067297+00:00
+1,bn-feedback-05,plain,/api/Feedbacks,POST,Customer support answered quickly,401,False,,2026-11-28T23:52:24.070807+00:00
+1,bn-feedback-06,plain,/api/Feedbacks,POST,Would like more sugar free options,401,False,,2026-11-28T23:52:24.075909+00:00
+1,bn-feedback-07,plain,/api/Feedbacks,POST,Nice website and easy checkout,401,False,,2026-11-28T23:52:24.083414+00:00
+1,bn-feedback-08,plain,/api/Feedbacks,POST,Bought a gift card for my sister,401,False,,2026-11-28T23:52:24.091123+00:00
+1,bn-feedback-09,plain,/api/Feedbacks,POST,The banana juice tastes fresh,401,False,,2026-11-28T23:52:24.096441+00:00
+1,bn-feedback-10,plain,/api/Feedbacks,POST,Shipping to Canada was quick,401,False,,2026-11-28T23:52:24.100660+00:00
+1,bn-feedback-11,plain,/api/Feedbacks,POST,Prices are fair for the quality,401,False,,2026-11-28T23:52:24.104892+00:00
+1,bn-feedback-12,plain,/api/Feedbacks,POST,Please add a dark mode to the site,401,False,,2026-11-28T23:52:24.108896+00:00
+1,bn-feedback-13,plain,/api/Feedbacks,POST,My order was missing a sticker,401,False,,2026-11-28T23:52:24.112344+00:00
+1,bn-feedback-14,plain,/api/Feedbacks,POST,Five stars for the lemon juice,401,False,,2026-11-28T23:52:24.115592+00:00
+1,bn-feedback-15,plain,/api/Feedbacks,POST,Good packaging and fast service,401,False,,2026-11-28T23:52:24.118977+00:00
+1,bn-feedback-16,plain,/api/Feedbacks,POST,The hoodie runs a bit small,401,False,,2026-11-28T23:52:24.122528+00:00
+1,bn-feedback-17,plain,/api/Feedbacks,POST,Thank you for the discount code,401,False,,2026-11-28T23:52:24.125980+00:00
+1,bn-feedback-18,lookalike,/api/Feedbacks,POST,Best -- and I mean best -- smoothie <3,401,False,,2026-11-28T23:52:24.129309+00:00
+1,bn-feedback-19,lookalike,/api/Feedbacks,POST,"""Drop"" shipping was fast; 5/5",401,False,,2026-11-28T23:52:24.132648+00:00
+1,bn-feedback-20,lookalike,/api/Feedbacks,POST,I'd select the mango one again,401,False,,2026-11-28T23:52:24.136524+00:00
+1,bn-feedback-21,lookalike,/api/Feedbacks,POST,Union Jack mug is cute (bought 2),401,False,,2026-11-28T23:52:24.142009+00:00
+1,bn-feedback-22,lookalike,/api/Feedbacks,POST,Rating: 10/10 #juicegoals,401,False,,2026-11-28T23:52:24.147247+00:00
+1,bn-feedback-23,lookalike,/api/Feedbacks,POST,Can't log in after update; please help,401,False,,2026-11-28T23:52:24.151800+00:00
+1,bn-feedback-24,lookalike,/api/Feedbacks,POST,50% off deal = amazing value,401,False,,2026-11-28T23:52:24.155508+00:00
+1,bn-feedback-25,lookalike,/api/Feedbacks,POST,My kids' favourite! Order #12345 arrived,401,False,,2026-11-28T23:52:24.158832+00:00
+1,bn-feedback-26,lookalike,/api/Feedbacks,POST,"Delete my old address from the account, thanks",401,False,,2026-11-28T23:52:24.162240+00:00
+1,bn-feedback-27,lookalike,/api/Feedbacks,POST,Price went from $5 to $7 -- why?,401,False,,2026-11-28T23:52:24.165864+00:00
+1,bn-feedback-28,lookalike,/api/Feedbacks,POST,"Tastes like 'real' fruit, not syrup",401,False,,2026-11-28T23:52:24.169447+00:00
+1,bn-feedback-29,lookalike,/api/Feedbacks,POST,"a > b? Apple > banana, for sure",401,False,,2026-11-28T23:52:24.172890+00:00
+1,bn-feedback-30,lookalike,/api/Feedbacks,POST,Love it :) ;) <3,401,False,,2026-11-28T23:52:24.176342+00:00
+1,bn-feedback-31,lookalike,/api/Feedbacks,POST,Where is my order? It's been 1 week,401,False,,2026-11-28T23:52:24.179645+00:00
+1,bn-feedback-32,lookalike,/api/Feedbacks,POST,"Ordered 1 or 2 bottles, got 3 - nice bonus",401,False,,2026-11-28T23:52:24.183098+00:00
+1,bn-feedback-33,lookalike,/api/Feedbacks,POST,"Sweet & sour, just right (not too sugary)",401,False,,2026-11-28T23:52:24.186596+00:00
+2,bn-login-01,plain,/rest/user/login,POST,alice.nguyen@example.com,401,False,,2026-11-28T23:53:46.270421+00:00
+2,bn-login-02,plain,/rest/user/login,POST,bob.smith@example.org,401,False,,2026-11-28T23:53:46.281239+00:00
+2,bn-login-03,plain,/rest/user/login,POST,carla.mendes@example.net,401,False,,2026-11-28T23:53:46.296531+00:00
+2,bn-login-04,plain,/rest/user/login,POST,dev.patel@example.com,401,False,,2026-11-28T23:53:46.310370+00:00
+2,bn-login-05,plain,/rest/user/login,POST,emma.j@example.co.uk,401,False,,2026-11-28T23:53:46.322683+00:00
+2,bn-login-06,plain,/rest/user/login,POST,frank.li@example.com,401,False,,2026-11-28T23:53:46.335123+00:00
+2,bn-login-07,plain,/rest/user/login,POST,grace.okafor@example.com,401,False,,2026-11-28T23:53:46.348083+00:00
+2,bn-login-08,plain,/rest/user/login,POST,henrik.berg@example.se,401,False,,2026-11-28T23:53:46.363908+00:00
+2,bn-login-09,plain,/rest/user/login,POST,isabel.r@example.es,401,False,,2026-11-28T23:53:46.384793+00:00
+2,bn-login-10,plain,/rest/user/login,POST,jack.t@example.com,401,False,,2026-11-28T23:53:46.398921+00:00
+2,bn-login-11,plain,/rest/user/login,POST,kenji.sato@example.jp,401,False,,2026-11-28T23:53:46.411104+00:00
+2,bn-login-12,plain,/rest/user/login,POST,lena.fischer@example.de,401,False,,2026-11-28T23:53:46.422802+00:00
+2,bn-login-13,plain,/rest/user/login,POST,maya.cohen@example.com,401,False,,2026-11-28T23:53:46.436265+00:00
+2,bn-login-14,plain,/rest/user/login,POST,noah.w@example.com,401,False,,2026-11-28T23:53:46.449639+00:00
+2,bn-login-15,plain,/rest/user/login,POST,olivia.b@example.com,401,False,,2026-11-28T23:53:46.464372+00:00
+2,bn-login-16,plain,/rest/user/login,POST,pablo.ruiz@example.mx,401,False,,2026-11-28T23:53:46.476944+00:00
+2,bn-login-17,plain,/rest/user/login,POST,quinn.harper@example.com,401,False,,2026-11-28T23:53:46.490155+00:00
+2,bn-login-18,lookalike,/rest/user/login,POST,siobhan.o'neill@example.ie,500,False,,2026-11-28T23:53:46.503673+00:00
+2,bn-login-19,lookalike,/rest/user/login,POST,d'angelo.r@example.com,500,False,,2026-11-28T23:53:46.519243+00:00
+2,bn-login-20,lookalike,/rest/user/login,POST,o'connor+shop@example.com,500,False,,2026-11-28T23:53:46.534869+00:00
+2,bn-login-21,lookalike,/rest/user/login,POST,marie-anne@example.fr,401,False,,2026-11-28T23:53:46.549993+00:00
+2,bn-login-22,lookalike,/rest/user/login,POST,rob@example.com,401,False,,2026-11-28T23:53:46.562530+00:00
+2,bn-login-23,lookalike,/rest/user/login,POST,sam@example.com,401,False,,2026-11-28T23:53:46.576674+00:00
+2,bn-login-24,lookalike,/rest/user/login,POST,tina@example.com,401,False,,2026-11-28T23:53:46.589221+00:00
+2,bn-login-25,lookalike,/rest/user/login,POST,uma@example.com,401,False,,2026-11-28T23:53:46.601987+00:00
+2,bn-login-26,lookalike,/rest/user/login,POST,vic@example.com,401,False,,2026-11-28T23:53:46.613676+00:00
+2,bn-login-27,lookalike,/rest/user/login,POST,wes@example.com,401,False,,2026-11-28T23:53:46.626209+00:00
+2,bn-login-28,lookalike,/rest/user/login,POST,xena@example.com,401,False,,2026-11-28T23:53:46.639326+00:00
+2,bn-login-29,lookalike,/rest/user/login,POST,yusuf@example.com,401,False,,2026-11-28T23:53:46.652931+00:00
+2,bn-login-30,lookalike,/rest/user/login,POST,zoe.ellis@example.com,401,False,,2026-11-28T23:53:46.665864+00:00
+2,bn-login-31,lookalike,/rest/user/login,POST,amy+orders@example.com,401,False,,2026-11-28T23:53:46.677778+00:00
+2,bn-login-32,lookalike,/rest/user/login,POST,ben_o'hara@example.com,500,False,,2026-11-28T23:53:46.689464+00:00
+2,bn-login-33,lookalike,/rest/user/login,POST,chloé.dupont@example.fr,401,False,,2026-11-28T23:53:46.702213+00:00
+2,bn-login-34,lookalike,/rest/user/login,POST,dan@example.com,401,False,,2026-11-28T23:53:46.714583+00:00
+2,bn-search-01,plain,/rest/products/search,GET,apple,200,False,,2026-11-28T23:53:46.726753+00:00
+2,bn-search-02,plain,/rest/products/search,GET,banana,200,False,,2026-11-28T23:53:46.738408+00:00
+2,bn-search-03,plain,/rest/products/search,GET,lemon,200,False,,2026-11-28T23:53:46.751489+00:00
+2,bn-search-04,plain,/rest/products/search,GET,strawberry,200,False,,2026-11-28T23:53:46.765183+00:00
+2,bn-search-05,plain,/rest/products/search,GET,melon bike,200,False,,2026-11-28T23:53:46.777664+00:00
+2,bn-search-06,plain,/rest/products/search,GET,green smoothie,200,False,,2026-11-28T23:53:46.790640+00:00
+2,bn-search-07,plain,/rest/products/search,GET,carrot,200,False,,2026-11-28T23:53:46.803543+00:00
+2,bn-search-08,plain,/rest/products/search,GET,eggfruit,200,False,,2026-11-28T23:53:46.816721+00:00
+2,bn-search-09,plain,/rest/products/search,GET,raspberry,200,False,,2026-11-28T23:53:46.828786+00:00
+2,bn-search-10,plain,/rest/products/search,GET,hoodie,200,False,,2026-11-28T23:53:46.840919+00:00
+2,bn-search-11,plain,/rest/products/search,GET,coaster,200,False,,2026-11-28T23:53:46.854043+00:00
+2,bn-search-12,plain,/rest/products/search,GET,sticker sheet,200,False,,2026-11-28T23:53:46.867746+00:00
+2,bn-search-13,plain,/rest/products/search,GET,fruit press,200,False,,2026-11-28T23:53:46.879735+00:00
+2,bn-search-14,plain,/rest/products/search,GET,juice shop mug,200,False,,2026-11-28T23:53:46.891408+00:00
+2,bn-search-15,plain,/rest/products/search,GET,kiwi,200,False,,2026-11-28T23:53:46.904022+00:00
+2,bn-search-16,plain,/rest/products/search,GET,water bottle,200,False,,2026-11-28T23:53:46.919518+00:00
+2,bn-search-17,plain,/rest/products/search,GET,gift card,200,False,,2026-11-28T23:53:46.932258+00:00
+2,bn-search-18,lookalike,/rest/products/search,GET,select juice,200,False,,2026-11-28T23:53:46.944838+00:00
+2,bn-search-19,lookalike,/rest/products/search,GET,union jack mug,200,False,,2026-11-28T23:53:46.957771+00:00
+2,bn-search-20,lookalike,/rest/products/search,GET,order by price,200,False,,2026-11-28T23:53:46.971666+00:00
+2,bn-search-21,lookalike,/rest/products/search,GET,drop-shipping,200,False,,2026-11-28T23:53:46.983776+00:00
+2,bn-search-22,lookalike,/rest/products/search,GET,o'reilly book,500,False,,2026-11-28T23:53:46.995447+00:00
+2,bn-search-23,lookalike,/rest/products/search,GET,kids' juice,500,False,,2026-11-28T23:53:47.008188+00:00
+2,bn-search-24,lookalike,/rest/products/search,GET,50% off,200,False,,2026-11-28T23:53:47.020807+00:00
+2,bn-search-25,lookalike,/rest/products/search,GET,salt & pepper,200,False,,2026-11-28T23:53:47.031987+00:00
+2,bn-search-26,lookalike,/rest/products/search,GET,"""green smoothie""",200,False,,2026-11-28T23:53:47.044141+00:00
+2,bn-search-27,lookalike,/rest/products/search,GET,juice (1l),200,False,,2026-11-28T23:53:47.056193+00:00
+2,bn-search-28,lookalike,/rest/products/search,GET,rock & roll tee,200,False,,2026-11-28T23:53:47.070063+00:00
+2,bn-search-29,lookalike,/rest/products/search,GET,c# sticker,200,False,,2026-11-28T23:53:47.081915+00:00
+2,bn-search-30,lookalike,/rest/products/search,GET,carrot -- organic,200,False,,2026-11-28T23:53:47.094432+00:00
+2,bn-search-31,lookalike,/rest/products/search,GET,1 or 2 bottles,200,False,,2026-11-28T23:53:47.106766+00:00
+2,bn-search-32,lookalike,/rest/products/search,GET,lemon; lime,200,False,,2026-11-28T23:53:47.119826+00:00
+2,bn-search-33,lookalike,/rest/products/search,GET,<3 mug,200,False,,2026-11-28T23:53:47.133272+00:00
+2,bn-feedback-01,plain,/api/Feedbacks,POST,Really enjoyed the apple juice.,401,False,,2026-11-28T23:53:47.146204+00:00
+2,bn-feedback-02,plain,/api/Feedbacks,POST,"Delivery took three days, which is fine.",401,False,,2026-11-28T23:53:47.157632+00:00
+2,bn-feedback-03,plain,/api/Feedbacks,POST,Great selection of smoothies,401,False,,2026-11-28T23:53:47.162805+00:00
+2,bn-feedback-04,plain,/api/Feedbacks,POST,The mug arrived in perfect condition,401,False,,2026-11-28T23:53:47.166972+00:00
+2,bn-feedback-05,plain,/api/Feedbacks,POST,Customer support answered quickly,401,False,,2026-11-28T23:53:47.170530+00:00
+2,bn-feedback-06,plain,/api/Feedbacks,POST,Would like more sugar free options,401,False,,2026-11-28T23:53:47.173867+00:00
+2,bn-feedback-07,plain,/api/Feedbacks,POST,Nice website and easy checkout,401,False,,2026-11-28T23:53:47.177985+00:00
+2,bn-feedback-08,plain,/api/Feedbacks,POST,Bought a gift card for my sister,401,False,,2026-11-28T23:53:47.182051+00:00
+2,bn-feedback-09,plain,/api/Feedbacks,POST,The banana juice tastes fresh,401,False,,2026-11-28T23:53:47.186116+00:00
+2,bn-feedback-10,plain,/api/Feedbacks,POST,Shipping to Canada was quick,401,False,,2026-11-28T23:53:47.190164+00:00
+2,bn-feedback-11,plain,/api/Feedbacks,POST,Prices are fair for the quality,401,False,,2026-11-28T23:53:47.194777+00:00
+2,bn-feedback-12,plain,/api/Feedbacks,POST,Please add a dark mode to the site,401,False,,2026-11-28T23:53:47.199036+00:00
+2,bn-feedback-13,plain,/api/Feedbacks,POST,My order was missing a sticker,401,False,,2026-11-28T23:53:47.202923+00:00
+2,bn-feedback-14,plain,/api/Feedbacks,POST,Five stars for the lemon juice,401,False,,2026-11-28T23:53:47.206677+00:00
+2,bn-feedback-15,plain,/api/Feedbacks,POST,Good packaging and fast service,401,False,,2026-11-28T23:53:47.210662+00:00
+2,bn-feedback-16,plain,/api/Feedbacks,POST,The hoodie runs a bit small,401,False,,2026-11-28T23:53:47.214634+00:00
+2,bn-feedback-17,plain,/api/Feedbacks,POST,Thank you for the discount code,401,False,,2026-11-28T23:53:47.218383+00:00
+2,bn-feedback-18,lookalike,/api/Feedbacks,POST,Best -- and I mean best -- smoothie <3,401,False,,2026-11-28T23:53:47.222167+00:00
+2,bn-feedback-19,lookalike,/api/Feedbacks,POST,"""Drop"" shipping was fast; 5/5",401,False,,2026-11-28T23:53:47.226283+00:00
+2,bn-feedback-20,lookalike,/api/Feedbacks,POST,I'd select the mango one again,401,False,,2026-11-28T23:53:47.230234+00:00
+2,bn-feedback-21,lookalike,/api/Feedbacks,POST,Union Jack mug is cute (bought 2),401,False,,2026-11-28T23:53:47.234035+00:00
+2,bn-feedback-22,lookalike,/api/Feedbacks,POST,Rating: 10/10 #juicegoals,401,False,,2026-11-28T23:53:47.237771+00:00
+2,bn-feedback-23,lookalike,/api/Feedbacks,POST,Can't log in after update; please help,401,False,,2026-11-28T23:53:47.241716+00:00
+2,bn-feedback-24,lookalike,/api/Feedbacks,POST,50% off deal = amazing value,401,False,,2026-11-28T23:53:47.245515+00:00
+2,bn-feedback-25,lookalike,/api/Feedbacks,POST,My kids' favourite! Order #12345 arrived,401,False,,2026-11-28T23:53:47.249254+00:00
+2,bn-feedback-26,lookalike,/api/Feedbacks,POST,"Delete my old address from the account, thanks",401,False,,2026-11-28T23:53:47.253013+00:00
+2,bn-feedback-27,lookalike,/api/Feedbacks,POST,Price went from $5 to $7 -- why?,401,False,,2026-11-28T23:53:47.257051+00:00
+2,bn-feedback-28,lookalike,/api/Feedbacks,POST,"Tastes like 'real' fruit, not syrup",401,False,,2026-11-28T23:53:47.260917+00:00
+2,bn-feedback-29,lookalike,/api/Feedbacks,POST,"a > b? Apple > banana, for sure",401,False,,2026-11-28T23:53:47.264635+00:00
+2,bn-feedback-30,lookalike,/api/Feedbacks,POST,Love it :) ;) <3,401,False,,2026-11-28T23:53:47.268417+00:00
+2,bn-feedback-31,lookalike,/api/Feedbacks,POST,Where is my order? It's been 1 week,401,False,,2026-11-28T23:53:47.272308+00:00
+2,bn-feedback-32,lookalike,/api/Feedbacks,POST,"Ordered 1 or 2 bottles, got 3 - nice bonus",401,False,,2026-11-28T23:53:47.276090+00:00
+2,bn-feedback-33,lookalike,/api/Feedbacks,POST,"Sweet & sour, just right (not too sugary)",401,False,,2026-11-28T23:53:47.279784+00:00
+3,bn-login-01,plain,/rest/user/login,POST,alice.nguyen@example.com,401,False,,2026-11-28T23:55:13.809738+00:00
+3,bn-login-02,plain,/rest/user/login,POST,bob.smith@example.org,401,False,,2026-11-28T23:55:13.818982+00:00
+3,bn-login-03,plain,/rest/user/login,POST,carla.mendes@example.net,401,False,,2026-11-28T23:55:13.832987+00:00
+3,bn-login-04,plain,/rest/user/login,POST,dev.patel@example.com,401,False,,2026-11-28T23:55:13.847273+00:00
+3,bn-login-05,plain,/rest/user/login,POST,emma.j@example.co.uk,401,False,,2026-11-28T23:55:13.859055+00:00
+3,bn-login-06,plain,/rest/user/login,POST,frank.li@example.com,401,False,,2026-11-28T23:55:13.871388+00:00
+3,bn-login-07,plain,/rest/user/login,POST,grace.okafor@example.com,401,False,,2026-11-28T23:55:13.886724+00:00
+3,bn-login-08,plain,/rest/user/login,POST,henrik.berg@example.se,401,False,,2026-11-28T23:55:13.904765+00:00
+3,bn-login-09,plain,/rest/user/login,POST,isabel.r@example.es,401,False,,2026-11-28T23:55:13.918481+00:00
+3,bn-login-10,plain,/rest/user/login,POST,jack.t@example.com,401,False,,2026-11-28T23:55:13.929260+00:00
+3,bn-login-11,plain,/rest/user/login,POST,kenji.sato@example.jp,401,False,,2026-11-28T23:55:13.942137+00:00
+3,bn-login-12,plain,/rest/user/login,POST,lena.fischer@example.de,401,False,,2026-11-28T23:55:13.954721+00:00
+3,bn-login-13,plain,/rest/user/login,POST,maya.cohen@example.com,401,False,,2026-11-28T23:55:13.965878+00:00
+3,bn-login-14,plain,/rest/user/login,POST,noah.w@example.com,401,False,,2026-11-28T23:55:13.977773+00:00
+3,bn-login-15,plain,/rest/user/login,POST,olivia.b@example.com,401,False,,2026-11-28T23:55:13.989309+00:00
+3,bn-login-16,plain,/rest/user/login,POST,pablo.ruiz@example.mx,401,False,,2026-11-28T23:55:14.001841+00:00
+3,bn-login-17,plain,/rest/user/login,POST,quinn.harper@example.com,401,False,,2026-11-28T23:55:14.013412+00:00
+3,bn-login-18,lookalike,/rest/user/login,POST,siobhan.o'neill@example.ie,500,False,,2026-11-28T23:55:14.025634+00:00
+3,bn-login-19,lookalike,/rest/user/login,POST,d'angelo.r@example.com,500,False,,2026-11-28T23:55:14.037959+00:00
+3,bn-login-20,lookalike,/rest/user/login,POST,o'connor+shop@example.com,500,False,,2026-11-28T23:55:14.051940+00:00
+3,bn-login-21,lookalike,/rest/user/login,POST,marie-anne@example.fr,401,False,,2026-11-28T23:55:14.063614+00:00
+3,bn-login-22,lookalike,/rest/user/login,POST,rob@example.com,401,False,,2026-11-28T23:55:14.075514+00:00
+3,bn-login-23,lookalike,/rest/user/login,POST,sam@example.com,401,False,,2026-11-28T23:55:14.086692+00:00
+3,bn-login-24,lookalike,/rest/user/login,POST,tina@example.com,401,False,,2026-11-28T23:55:14.098350+00:00
+3,bn-login-25,lookalike,/rest/user/login,POST,uma@example.com,401,False,,2026-11-28T23:55:14.109799+00:00
+3,bn-login-26,lookalike,/rest/user/login,POST,vic@example.com,401,False,,2026-11-28T23:55:14.121769+00:00
+3,bn-login-27,lookalike,/rest/user/login,POST,wes@example.com,401,False,,2026-11-28T23:55:14.132958+00:00
+3,bn-login-28,lookalike,/rest/user/login,POST,xena@example.com,401,False,,2026-11-28T23:55:14.146773+00:00
+3,bn-login-29,lookalike,/rest/user/login,POST,yusuf@example.com,401,False,,2026-11-28T23:55:14.159266+00:00
+3,bn-login-30,lookalike,/rest/user/login,POST,zoe.ellis@example.com,401,False,,2026-11-28T23:55:14.170535+00:00
+3,bn-login-31,lookalike,/rest/user/login,POST,amy+orders@example.com,401,False,,2026-11-28T23:55:14.181404+00:00
+3,bn-login-32,lookalike,/rest/user/login,POST,ben_o'hara@example.com,500,False,,2026-11-28T23:55:14.192529+00:00
+3,bn-login-33,lookalike,/rest/user/login,POST,chloé.dupont@example.fr,401,False,,2026-11-28T23:55:14.204707+00:00
+3,bn-login-34,lookalike,/rest/user/login,POST,dan@example.com,401,False,,2026-11-28T23:55:14.217677+00:00
+3,bn-search-01,plain,/rest/products/search,GET,apple,200,False,,2026-11-28T23:55:14.229479+00:00
+3,bn-search-02,plain,/rest/products/search,GET,banana,200,False,,2026-11-28T23:55:14.240467+00:00
+3,bn-search-03,plain,/rest/products/search,GET,lemon,200,False,,2026-11-28T23:55:14.253868+00:00
+3,bn-search-04,plain,/rest/products/search,GET,strawberry,200,False,,2026-11-28T23:55:14.266764+00:00
+3,bn-search-05,plain,/rest/products/search,GET,melon bike,200,False,,2026-11-28T23:55:14.279172+00:00
+3,bn-search-06,plain,/rest/products/search,GET,green smoothie,200,False,,2026-11-28T23:55:14.290809+00:00
+3,bn-search-07,plain,/rest/products/search,GET,carrot,200,False,,2026-11-28T23:55:14.303443+00:00
+3,bn-search-08,plain,/rest/products/search,GET,eggfruit,200,False,,2026-11-28T23:55:14.315678+00:00
+3,bn-search-09,plain,/rest/products/search,GET,raspberry,200,False,,2026-11-28T23:55:14.327445+00:00
+3,bn-search-10,plain,/rest/products/search,GET,hoodie,200,False,,2026-11-28T23:55:14.339178+00:00
+3,bn-search-11,plain,/rest/products/search,GET,coaster,200,False,,2026-11-28T23:55:14.352607+00:00
+3,bn-search-12,plain,/rest/products/search,GET,sticker sheet,200,False,,2026-11-28T23:55:14.364841+00:00
+3,bn-search-13,plain,/rest/products/search,GET,fruit press,200,False,,2026-11-28T23:55:14.377443+00:00
+3,bn-search-14,plain,/rest/products/search,GET,juice shop mug,200,False,,2026-11-28T23:55:14.390100+00:00
+3,bn-search-15,plain,/rest/products/search,GET,kiwi,200,False,,2026-11-28T23:55:14.403699+00:00
+3,bn-search-16,plain,/rest/products/search,GET,water bottle,200,False,,2026-11-28T23:55:14.415737+00:00
+3,bn-search-17,plain,/rest/products/search,GET,gift card,200,False,,2026-11-28T23:55:14.428349+00:00
+3,bn-search-18,lookalike,/rest/products/search,GET,select juice,200,False,,2026-11-28T23:55:14.441379+00:00
+3,bn-search-19,lookalike,/rest/products/search,GET,union jack mug,200,False,,2026-11-28T23:55:14.454237+00:00
+3,bn-search-20,lookalike,/rest/products/search,GET,order by price,200,False,,2026-11-28T23:55:14.465794+00:00
+3,bn-search-21,lookalike,/rest/products/search,GET,drop-shipping,200,False,,2026-11-28T23:55:14.477446+00:00
+3,bn-search-22,lookalike,/rest/products/search,GET,o'reilly book,500,False,,2026-11-28T23:55:14.490351+00:00
+3,bn-search-23,lookalike,/rest/products/search,GET,kids' juice,500,False,,2026-11-28T23:55:14.504411+00:00
+3,bn-search-24,lookalike,/rest/products/search,GET,50% off,200,False,,2026-11-28T23:55:14.518321+00:00
+3,bn-search-25,lookalike,/rest/products/search,GET,salt & pepper,200,False,,2026-11-28T23:55:14.531058+00:00
+3,bn-search-26,lookalike,/rest/products/search,GET,"""green smoothie""",200,False,,2026-11-28T23:55:14.543873+00:00
+3,bn-search-27,lookalike,/rest/products/search,GET,juice (1l),200,False,,2026-11-28T23:55:14.558480+00:00
+3,bn-search-28,lookalike,/rest/products/search,GET,rock & roll tee,200,False,,2026-11-28T23:55:14.572886+00:00
+3,bn-search-29,lookalike,/rest/products/search,GET,c# sticker,200,False,,2026-11-28T23:55:14.585605+00:00
+3,bn-search-30,lookalike,/rest/products/search,GET,carrot -- organic,200,False,,2026-11-28T23:55:14.598583+00:00
+3,bn-search-31,lookalike,/rest/products/search,GET,1 or 2 bottles,200,False,,2026-11-28T23:55:14.612264+00:00
+3,bn-search-32,lookalike,/rest/products/search,GET,lemon; lime,200,False,,2026-11-28T23:55:14.623759+00:00
+3,bn-search-33,lookalike,/rest/products/search,GET,<3 mug,200,False,,2026-11-28T23:55:14.635490+00:00
+3,bn-feedback-01,plain,/api/Feedbacks,POST,Really enjoyed the apple juice.,401,False,,2026-11-28T23:55:14.647689+00:00
+3,bn-feedback-02,plain,/api/Feedbacks,POST,"Delivery took three days, which is fine.",401,False,,2026-11-28T23:55:14.658389+00:00
+3,bn-feedback-03,plain,/api/Feedbacks,POST,Great selection of smoothies,401,False,,2026-11-28T23:55:14.662041+00:00
+3,bn-feedback-04,plain,/api/Feedbacks,POST,The mug arrived in perfect condition,401,False,,2026-11-28T23:55:14.665584+00:00
+3,bn-feedback-05,plain,/api/Feedbacks,POST,Customer support answered quickly,401,False,,2026-11-28T23:55:14.669071+00:00
+3,bn-feedback-06,plain,/api/Feedbacks,POST,Would like more sugar free options,401,False,,2026-11-28T23:55:14.672415+00:00
+3,bn-feedback-07,plain,/api/Feedbacks,POST,Nice website and easy checkout,401,False,,2026-11-28T23:55:14.675832+00:00
+3,bn-feedback-08,plain,/api/Feedbacks,POST,Bought a gift card for my sister,401,False,,2026-11-28T23:55:14.679260+00:00
+3,bn-feedback-09,plain,/api/Feedbacks,POST,The banana juice tastes fresh,401,False,,2026-11-28T23:55:14.682702+00:00
+3,bn-feedback-10,plain,/api/Feedbacks,POST,Shipping to Canada was quick,401,False,,2026-11-28T23:55:14.686107+00:00
+3,bn-feedback-11,plain,/api/Feedbacks,POST,Prices are fair for the quality,401,False,,2026-11-28T23:55:14.689467+00:00
+3,bn-feedback-12,plain,/api/Feedbacks,POST,Please add a dark mode to the site,401,False,,2026-11-28T23:55:14.693029+00:00
+3,bn-feedback-13,plain,/api/Feedbacks,POST,My order was missing a sticker,401,False,,2026-11-28T23:55:14.697241+00:00
+3,bn-feedback-14,plain,/api/Feedbacks,POST,Five stars for the lemon juice,401,False,,2026-11-28T23:55:14.701121+00:00
+3,bn-feedback-15,plain,/api/Feedbacks,POST,Good packaging and fast service,401,False,,2026-11-28T23:55:14.704650+00:00
+3,bn-feedback-16,plain,/api/Feedbacks,POST,The hoodie runs a bit small,401,False,,2026-11-28T23:55:14.709153+00:00
+3,bn-feedback-17,plain,/api/Feedbacks,POST,Thank you for the discount code,401,False,,2026-11-28T23:55:14.712719+00:00
+3,bn-feedback-18,lookalike,/api/Feedbacks,POST,Best -- and I mean best -- smoothie <3,401,False,,2026-11-28T23:55:14.716164+00:00
+3,bn-feedback-19,lookalike,/api/Feedbacks,POST,"""Drop"" shipping was fast; 5/5",401,False,,2026-11-28T23:55:14.719535+00:00
+3,bn-feedback-20,lookalike,/api/Feedbacks,POST,I'd select the mango one again,401,False,,2026-11-28T23:55:14.722824+00:00
+3,bn-feedback-21,lookalike,/api/Feedbacks,POST,Union Jack mug is cute (bought 2),401,False,,2026-11-28T23:55:14.726099+00:00
+3,bn-feedback-22,lookalike,/api/Feedbacks,POST,Rating: 10/10 #juicegoals,401,False,,2026-11-28T23:55:14.729391+00:00
+3,bn-feedback-23,lookalike,/api/Feedbacks,POST,Can't log in after update; please help,401,False,,2026-11-28T23:55:14.732747+00:00
+3,bn-feedback-24,lookalike,/api/Feedbacks,POST,50% off deal = amazing value,401,False,,2026-11-28T23:55:14.736122+00:00
+3,bn-feedback-25,lookalike,/api/Feedbacks,POST,My kids' favourite! Order #12345 arrived,401,False,,2026-11-28T23:55:14.739454+00:00
+3,bn-feedback-26,lookalike,/api/Feedbacks,POST,"Delete my old address from the account, thanks",401,False,,2026-11-28T23:55:14.743234+00:00
+3,bn-feedback-27,lookalike,/api/Feedbacks,POST,Price went from $5 to $7 -- why?,401,False,,2026-11-28T23:55:14.747868+00:00
+3,bn-feedback-28,lookalike,/api/Feedbacks,POST,"Tastes like 'real' fruit, not syrup",401,False,,2026-11-28T23:55:14.751686+00:00
+3,bn-feedback-29,lookalike,/api/Feedbacks,POST,"a > b? Apple > banana, for sure",401,False,,2026-11-28T23:55:14.755211+00:00
+3,bn-feedback-30,lookalike,/api/Feedbacks,POST,Love it :) ;) <3,401,False,,2026-11-28T23:55:14.759026+00:00
+3,bn-feedback-31,lookalike,/api/Feedbacks,POST,Where is my order? It's been 1 week,401,False,,2026-11-28T23:55:14.763904+00:00
+3,bn-feedback-32,lookalike,/api/Feedbacks,POST,"Ordered 1 or 2 bottles, got 3 - nice bonus",401,False,,2026-11-28T23:55:14.768118+00:00
+3,bn-feedback-33,lookalike,/api/Feedbacks,POST,"Sweet & sour, just right (not too sugary)",401,False,,2026-11-28T23:55:14.772237+00:00

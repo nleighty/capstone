@@ -37,6 +37,11 @@ a shared or network-exposed host.**
   the host's sudoers config, and nothing stops any user who *can* run it from doing so. `sudo` is
   only needed to truncate the logs in place; the folder's 777 mode lets any local user delete them
   without it, so this is not a substitute for real authz.
+- **`runner trials` keeps sudo's saved login alive for the whole batch.** It runs `sudo -v` once,
+  then `sudo -n -v` every 4 minutes until the batch ends, so `reset` never prompts overnight.
+  For those hours, anything run from that terminal can use `sudo` without a password. Acceptable on
+  a single-user lab machine; on a shared host, use a sudoers rule limited to `truncate` on the three
+  log files instead (not done here).
 - **The WAF port is published on all network interfaces.** `docker-compose.yml` publishes
   `"8080:8080"`, which Docker binds to `0.0.0.0` and `::`, not loopback. The "closed loop" above
   therefore depends on the host's firewall: Juice Shop is deliberately vulnerable, and known

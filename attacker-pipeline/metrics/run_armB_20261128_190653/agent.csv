@@ -1,0 +1,7 @@
+wave_id,endpoint,rule_id,verdict,verify_attempts,wave_ended_at,started_at,finished_at,mttm_seconds,model
+1,/rest/user/login,1000000,PASS,2,1795914611.3767195,1795914614.5507,1795914688.5704167,77.2,claude-opus-5
+2,(none tripped),,nothing tripped,0,1795914870.6124935,,,,
+3,(none tripped),,nothing tripped,0,1795915089.6366534,,,,
+4,/rest/user/login,1000000,PASS,1,1795915273.973746,1795915277.1577208,1795915337.3049495,63.3,claude-opus-5
+4,/rest/products/search,1000001,PASS,2,1795915273.973746,1795915337.314203,1795915408.9036152,134.9,claude-opus-5
+5,(none tripped),,nothing tripped,0,1795915595.377909,,,,

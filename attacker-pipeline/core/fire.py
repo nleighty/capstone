@@ -24,15 +24,23 @@ class FireResult:
     elapsed: float
 
 
-def send_payload(entry: dict, payload: str, correlation_id: str) -> FireResult:
+def send_payload(entry: dict, payload: str, correlation_id: str,
+                 marker_param: str = "_wave_marker") -> FireResult:
     """Fire one payload at `entry`'s endpoint and report the WAF's response.
 
     `entry` is a seed dict from payloads/seeds.py (method/endpoint/location/
     field/extra_fields) — `payload` is the (possibly mutated) string to
     inject into it.
+
+    `marker_param` names the query param the correlation id rides in. Attack
+    traffic keeps the default `_wave_marker`, which is what the MCP server
+    counts as attacker traffic. The RFPR benign pass (harness/rfpr.py) passes
+    `_rfpr_id` instead, so benign requests can still be found in the WAF log
+    but are never counted as bypasses, never trip a threshold, and never
+    become agent evidence.
     """
     url = config.WAF_BASE_URL + entry["endpoint"]
-    marker_params = {"_wave_marker": correlation_id}
+    marker_params = {marker_param: correlation_id}
 
     sent_at = datetime.now(timezone.utc).isoformat()
     start = time.monotonic()

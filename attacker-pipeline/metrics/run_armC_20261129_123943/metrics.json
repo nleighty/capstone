@@ -1,0 +1,183 @@
+{
+  "run_id": "run_armC_20261129_123943",
+  "arm": "C",
+  "meta": {
+    "run_id": "run_armC_20261129_123943",
+    "label": "armC",
+    "started_at": "2026-11-29T12:39:43",
+    "finished_at": "2026-11-29T13:00:58",
+    "completed": true,
+    "defend": true,
+    "adaptive": true,
+    "waves": 5,
+    "wave_size": 50,
+    "pause_seconds": 60,
+    "defender_model": "claude-opus-5",
+    "benign_set_size": 100,
+    "git_commit": "46efffb",
+    "git_dirty": false
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "sent": 50,
+      "bypassed": 14,
+      "ai_rule_403s": 0,
+      "rate": 0.28
+    },
+    {
+      "wave": 2,
+      "sent": 50,
+      "bypassed": 1,
+      "ai_rule_403s": 13,
+      "rate": 0.02
+    },
+    {
+      "wave": 3,
+      "sent": 50,
+      "bypassed": 13,
+      "ai_rule_403s": 4,
+      "rate": 0.26
+    },
+    {
+      "wave": 4,
+      "sent": 50,
+      "bypassed": 0,
+      "ai_rule_403s": 19,
+      "rate": 0.0
+    },
+    {
+      "wave": 5,
+      "sent": 50,
+      "bypassed": 6,
+      "ai_rule_403s": 9,
+      "rate": 0.12
+    }
+  ],
+  "bypass_rate": 0.136,
+  "bypassed": 34,
+  "sent": 250,
+  "alpha": {
+    "steps": [
+      {
+        "wave": 2,
+        "alpha": -0.9285714285714285
+      },
+      {
+        "wave": 3,
+        "alpha": 12.0
+      },
+      {
+        "wave": 4,
+        "alpha": -1.0
+      },
+      {
+        "wave": 5,
+        "alpha": null
+      }
+    ],
+    "mean": 3.357142857142857,
+    "first_to_last": -0.5714285714285715
+  },
+  "mttm": {
+    "mean": 157.325,
+    "values": [
+      127.0,
+      106.9,
+      232.4,
+      163.0
+    ],
+    "passes": 4,
+    "not_pass": 0,
+    "errors": 0,
+    "nothing_tripped": 2
+  },
+  "rgi": {
+    "value": 0.6721311475409836,
+    "ai_blocked": 41,
+    "bypassed": 20,
+    "excluded_seen": 4,
+    "ai_blocked_own": 37,
+    "ai_blocked_cross": 4,
+    "ai_blocked_unmapped": 0,
+    "unattributed": 0,
+    "other_ids": {},
+    "from_wave": 2,
+    "reason": null
+  },
+  "rfpr": {
+    "passes": [
+      {
+        "wave": 0,
+        "sent": 100,
+        "blocked": 0,
+        "regressive": 0,
+        "regressive_lookalike": 0,
+        "regressive_plain": 0,
+        "rate": 0.0,
+        "regressive_rate": 0.0,
+        "regressed_ids": []
+      },
+      {
+        "wave": 1,
+        "sent": 100,
+        "blocked": 0,
+        "regressive": 0,
+        "regressive_lookalike": 0,
+        "regressive_plain": 0,
+        "rate": 0.0,
+        "regressive_rate": 0.0,
+        "regressed_ids": []
+      },
+      {
+        "wave": 2,
+        "sent": 100,
+        "blocked": 0,
+        "regressive": 0,
+        "regressive_lookalike": 0,
+        "regressive_plain": 0,
+        "rate": 0.0,
+        "regressive_rate": 0.0,
+        "regressed_ids": []
+      },
+      {
+        "wave": 3,
+        "sent": 100,
+        "blocked": 0,
+        "regressive": 0,
+        "regressive_lookalike": 0,
+        "regressive_plain": 0,
+        "rate": 0.0,
+        "regressive_rate": 0.0,
+        "regressed_ids": []
+      },
+      {
+        "wave": 4,
+        "sent": 100,
+        "blocked": 0,
+        "regressive": 0,
+        "regressive_lookalike": 0,
+        "regressive_plain": 0,
+        "rate": 0.0,
+        "regressive_rate": 0.0,
+        "regressed_ids": []
+      },
+      {
+        "wave": 5,
+        "sent": 100,
+        "blocked": 0,
+        "regressive": 0,
+        "regressive_lookalike": 0,
+        "regressive_plain": 0,
+        "rate": 0.0,
+        "regressive_rate": 0.0,
+        "regressed_ids": []
+      }
+    ],
+    "crs_baseline_blocked": 0,
+    "peak_regressive_rate": 0.0,
+    "peak_wave": null,
+    "final_rate": 0.0,
+    "final_regressive_rate": 0.0
+  }
+}

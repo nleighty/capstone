@@ -5,7 +5,7 @@ get_breach_status(), act on any that have tripped, and exit. There's no
 polling loop here. It's started either by hand (a "dry run" a human watches)
 or by the attacker harness after every wave (`run.py --defend`, which is how a
 multi-wave run becomes a closed attack -> defend loop). For the harness, pass
-`--summary-json PATH`: one record per endpoint handled (rule_id, start/finish
+`--summary-json PATH`: one record per endpoint handled (rule_id, model, start/finish
 time, last verify_rule verdict) is written there, which is where the harness
 gets its time-to-mitigation numbers.
 
@@ -69,7 +69,10 @@ async def main(summary_path: str | None = None) -> None:
         # Built per endpoint because rule_id and endpoint are bound into the
         # rule tools in code (graph._bound_tools), not left to the model.
         react_agent = graph.build_agent(tools_by_name, endpoint, rule_id)
-        record = {"endpoint": endpoint, "rule_id": rule_id, "started_at": time.time()}
+        # `model` lets the harness record which Claude model actually handled
+        # each endpoint (attacker-pipeline/harness/defender.py's agent.csv).
+        record = {"endpoint": endpoint, "rule_id": rule_id, "model": config.ANTHROPIC_MODEL,
+                  "started_at": time.time()}
         try:
             record.update(await graph.run_for_endpoint(
                 react_agent, endpoint, rule_id, samples, status["bypass_counts"].get(endpoint, 0)
