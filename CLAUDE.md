@@ -63,6 +63,10 @@ Timeline is agile/subject to change per the proposal — treat sprint summaries 
 over this list.
 
 ## Repo layout
+- `README.md` (repo root) — the public front door, for graders and visitors: what the project is,
+  the headline results table, a repo map, how to run it with the runner, and a "How this was built"
+  note on AI assistance. Added 2026-12-02; keep its numbers in sync with
+  `docs/evaluation-plan.md`.
 - `SECURITY.md` (repo root) — the project's trust model: what the lab setup does and does not
   protect (MCP server is loopback-only with no auth; the `sudo`-to-wipe-logs property is an
   emergent Docker side effect, not enforced authz), and the minimum security deltas for a shared/
@@ -106,7 +110,12 @@ over this list.
     (`docs/proposal/Graduate_Research_Grant_Application_Project_Description.pdf`, which also holds
     the $150 API budget).
   - `docs/presentation/` — the final presentation (2026-12-09). `deck-plan.md` holds the decisions
-    (template, order, what's in/out) and the current slide outline.
+    (template, order, what's in/out), the current slide outline, and how to rebuild.
+    `Capstone_Presentation_DRAFT.pptx` is the deck. `build/` holds the generator
+    (`build_deck.py`; every number comes from `deck_data.py`, which reads the committed metrics),
+    the UWW template assets, and `render.sh` (slide PNGs via real PowerPoint, for visual QA).
+    Hand-editing started 2026-12-02, so the generator is frozen. `powerpoint-addin-context.md`
+    is the brief to paste into Claude in PowerPoint.
   - `docs/common-commands.md` — day-to-day operation quick reference: a "Runner" section at the top
     (`runner/runner.py`), then the manual commands it wraps (Docker, Ollama, running the
     attacker pipeline, running the MCP server, running the defensive agent) spanning `waf-defense/`,

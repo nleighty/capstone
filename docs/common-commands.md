@@ -220,7 +220,9 @@ For proposed-but-not-yet-built CLI flags, see `attacker-pipeline/docs/future-imp
 
 ## Inspecting results by hand (`demo_client.py`)
 
-A small interactive MCP client with a numbered menu over the five tools, for exercising them
+A small interactive MCP client with a numbered menu over five of the server's seven tools
+(`read_waf_logs`, `get_breach_status`, `test_waf_configuration`, `write_idempotent_rule`,
+`reload_waf`; it predates `read_current_rule` and `verify_rule`, which it doesn't offer), for exercising them
 manually without a live agent involved (e.g. isolating whether a tool call works on its own before
 blaming the agent). Requires `server.py` already running:
 ```bash
@@ -247,14 +249,22 @@ cd ~/capstone/defensive-agent
 source .venv/bin/activate
 python3 agent.py
 ```
-Needs `ANTHROPIC_API_KEY` set in `defensive-agent/.env` (see `defensive-agent/.env.example`).
+Needs `ANTHROPIC_API_KEY` set in `defensive-agent/.env`, a gitignored file you create yourself
+with one line: `ANTHROPIC_API_KEY=<your key>`. `config.py` loads it with python-dotenv at
+startup. The same file can also set the optional overrides `config.py` reads, such as
+`ANTHROPIC_MODEL` or `MCP_SERVER_URL`.
 
 ## Metrics output
 
-CSVs land in `attacker-pipeline/metrics/` (gitignored), one per run: `run_<timestamp>.csv` for
-real captures, `run_<label>_<timestamp>.csv` for labeled ones (demo/smoke). The Sprint 2 baseline
-is `run_20260809_140007.csv` (250 payloads, 5 waves — see `attacker-pipeline/docs/Sprint2_Summary.md`
-for the full analysis).
+Since 2026-11-27 each run writes its own folder, `attacker-pipeline/metrics/run_<label>_<timestamp>/`,
+holding `waves.csv` (one row per payload), `agent.csv` (with `--defend`), `rfpr.csv` (the benign
+passes), `meta.json` (how the run was started: flags, defender model, git commit, `completed`) and
+`metrics.json` (see `harness/run_dir.py`). `runner trials` also writes `batch_<label>_<ts>.json`, and
+`runner compare` writes `comparison.json`. **Metrics data is committed, not gitignored**: the
+evaluation data goes in the public repo. The evaluation runs (arms A/B/C) are the `run_arm*` folders;
+dry runs are archived in `metrics/dry_runs_archive/`. Older runs used flat `run_<id>.csv` files,
+which the tools still read. The August Sprint 2 baseline (`run_baseline_20260809_140007.csv`) was deleted on
+2026-11-27 as superseded by arm A; it's still in git history.
 
 ## Analyzing bypass patterns
 
@@ -263,6 +273,6 @@ What got through the WAF, and which obfuscation techniques correlate with bypass
 
 ```bash
 cd ~/capstone/attacker-pipeline
-python3 analyze.py                 # newest CSV in metrics/
-python3 analyze.py metrics/run_20260809_140007.csv   # a specific CSV (or several, merged)
+python3 analyze.py                 # newest run in metrics/
+python3 analyze.py metrics/run_armA_20261127_150055   # a specific run folder or CSV (or several, merged)
 ```

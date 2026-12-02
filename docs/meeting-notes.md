@@ -54,6 +54,8 @@
     `.env` (see `defensive-agent/.env.example`) rather than a machine-wide shell export, so it
     can't leak into unrelated work and is easy to rotate/revoke independently. (Originally staged
     at repo root before `defensive-agent/` existed; moved once the subproject was scaffolded.)
+    ⚠️ *Note (2026-12-02): no `.env.example` was ever committed. The `.env` format is now
+    documented in `docs/common-commands.md`, "Running the defensive agent".*
 
 **Logistics**
 - 6 credits of capstone total; effectively split so summer work counts toward part of that, with
