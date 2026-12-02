@@ -52,6 +52,52 @@ The student leads and decides; Claude drafts. Numbers on the slides come from
 | 15 | Conclusions + future directions | |
 | B | Backups | full Holm table, per-wave tables, SECURITY.md trust model, review-found bugs, baseline note (grant said 34%; superseded by arm A's 24.3%) |
 
+## Status: first draft built (2026-11-29)
+
+`Capstone_Presentation_DRAFT.pptx`: 21 slides = 15 main + live-demo divider + Questions + 4
+backups (per-wave numbers, changes from the proposal, code-review findings, trust model). Speaker
+notes on every slide. Charts are native and editable. The architecture diagram, cycle, dot plots
+and tables are all native PowerPoint shapes too. Passes the pptx validator and was checked visually
+in a real PowerPoint render.
+
+Small deviations from outline v2, decided while building:
+- Arm C is **pink**, not gold: gold on white is under 2:1 contrast for lines and text, and pink is
+  4.9:1. A = a darker brand gray, dashed; B = Warhawk Purple.
+- Slide 6 says testing before a reload is *procedure*, not code. The prompt orders the tools as
+  write → test → reload → verify, but `reload_waf` doesn't call `nginx -t` itself
+  (`mcp-server/server.py`). The speaker notes have the caveat.
+- Slide 12 uses dot plots (one dot per trial), not bar charts, so the spread is visible.
+
+### How to rebuild (until hand-editing starts)
+
+```bash
+cd ~/capstone/docs/presentation
+python3 -m venv .venv && .venv/bin/pip install python-pptx    # once; .venv is gitignored
+.venv/bin/python build/build_deck.py                         # writes Capstone_Presentation_DRAFT.pptx
+build/render.sh Capstone_Presentation_DRAFT.pptx /tmp/deck   # optional: PNG per slide via real PowerPoint
+```
+
+- `build/deck_data.py`: every number, read from `attacker-pipeline/metrics/` (`comparison.json`
+  plus the per-trial CSVs). It cross-checks itself against `docs/evaluation-plan.md`'s
+  hand-computed values (24.3/8.9/12.3%, 6 of 11 Holm-significant, 304/1250, 5 + 2 false positives),
+  and the build fails if any of them drifts.
+- `build/build_deck.py`: one function per slide. `build/pptx_helpers.py`: brand colors and the
+  OOXML patches python-pptx lacks (arrowheads, bullets, chart error bars).
+- `build/render.sh` / `render.ps1`: export via PowerPoint COM from WSL. Opens read-only with no
+  window, and quits PowerPoint only if nothing else is open.
+- Template assets in `build/`: the UWW white `.potx`, plus the purple wave background and white
+  logo taken from the two official templates. The build also writes the brand color scheme into
+  the template's theme, which still had Office's stock blue/orange palette.
+- **Once you start editing by hand in PowerPoint, stop rebuilding.** A rebuild overwrites the whole
+  file.
+
+### Hand-editing started (2026-12-02)
+
+The student is now editing the deck by hand in PowerPoint (optionally with Claude in PowerPoint).
+**The generator is frozen:** don't rerun `build_deck.py` on the edited file. Later changes from
+Claude Code are targeted edits to the `.pptx`. `powerpoint-addin-context.md` is the brief to paste
+into Claude in PowerPoint: the fixed numbers, the wording caveats, and the design rules.
+
 ## Source material in this folder
 
 - `example-rules-armC-20261129_144503.conf`: the two rules the agent wrote in arm C's last trial
