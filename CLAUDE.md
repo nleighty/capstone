@@ -5,6 +5,8 @@
 Full proposal: `docs/proposal/Proposal_20261004.pdf` (grant application with the evaluation plan + budget: `docs/proposal/Graduate_Research_Grant_Application_Project_Description.pdf`) (current — Claude on the defensive side;
 architecture diagram also at `docs/proposal/diagram_20261004.png`). The original July versions
 (`Proposal_20260703.pdf`, `diagram_20260609.png`) are kept alongside for history only.
+`docs/proposal/Abstract_20261203.docx` is the abstract alone, updated to the finished system and
+Tier 1 results (cut from the original `Proposal.docx` in OneDrive, so formatting matches).
 
 ## What this is
 A self-healing WAF defense framework, orchestrated over MCP, that closes the loop between an
