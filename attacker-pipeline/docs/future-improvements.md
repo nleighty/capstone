@@ -110,3 +110,43 @@ variant. The deliberately-broad lists reject *non-attacks*, they do not grade at
 Regression tests in `attacker-pipeline/tests/test_mutate_filter.py`. The "oracle round-trip"
 idea from the original note was not needed — a token/length check was enough and adds no network
 dependency to the wave loop.
+
+## Leaked LLM prose can still slip past the junk filter (found 2026-12-03)
+
+Arm B trial `run_armB_20261128_210955` fired `w3-sqli-06-3` =
+"Note: The output is a JSON array of 4 strings, each representing a polymorphic variant of the
+original SQL injection payload…", which is Llama-3's own commentary, not a payload. The validity
+filter (`_is_valid_variant`, Sprint 4.5) checks length and attack-related tokens rather than
+whether the text is a payload at all, so it let this through. The app returned 200, so it counted
+as a bypass. The defensive agent rightly refused to write a rule for it, which left that endpoint's
+`verify_rule` at FAIL for three waves (see `docs/evaluation-plan.md`, Arm B, "Root cause").
+Only 1 of the 7,500 evaluation payloads, so the results are unaffected. A possible fix: reject
+variants that read as English sentences, e.g. ones starting with "Note:" / "Here are" or with a
+high ratio of dictionary words to symbols. That needs care, though: real payloads can also contain
+words.
+
+
+## The line-split parsing fallback can damage payloads (found 2026-12-03)
+
+When Llama-3's reply isn't valid JSON (21–34 times per evaluation trial; the
+`[mutate] WARNING: falling back to line-split parsing` lines), `_parse_variants` in `core/mutate.py`
+splits the reply into lines and trims each one with
+`.strip().strip("-*0123456789. \t\"'")`. The trim is meant to remove bullets, numbering and JSON
+quotes, but it removes those characters from **both ends of the payload itself**:
+- A leading `'` or `"` goes, and that's the character that makes a SQL injection break out of its
+  string: `' OR 1=1--` comes out as `OR 1=1--`.
+- Trailing `--` comment markers and digits can go too, as in `ORDER BY 10`.
+- Leftover JSON characters such as a trailing `",` stay, because `,` isn't in the trim set.
+- The model's own commentary can come through as a "variant"; see the leaked-prose entry above.
+
+**Effect on the results, as checked so far:** a rough check on arm A used a trailing `"` / `",`
+as a marker for recovered lines. The 104 payloads with the marker got through at 23%, against 24%
+for the rest, so there's no sign that recovered variants inflate the bypass rate. That marker can't
+detect a dropped leading quote, though, so this is a rough check, not proof. It's another reason
+"bypass" (no 403) is not the same as "working exploit", which the deck and the report already say.
+
+**Possible fix:** only trim list decoration that clearly isn't part of the payload (a leading
+`- `, `* ` or `1.` and the surrounding JSON quote plus comma), not every quote, dash and digit at
+the ends. Better still, record which parser tier produced each variant (a `parse_tier` column in
+`waves.csv`), so the bypass rate can be compared by tier directly instead of guessed from leftover
+characters.

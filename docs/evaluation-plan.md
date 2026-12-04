@@ -273,6 +273,19 @@ possible for 5 vs 15 runs: every B trial beat every A trial.
   (`run_armB_20261128_210955`, search rule 1000001, waves 3–5: "1 recorded bypass still gets
   through"). That's `verify_rule` honestly reporting a residual gap, not an error, so `runner trials`
   correctly counted the trial as ok. No `error` verdicts, no `!! RGI check` lines.
+  **Root cause (checked 2026-12-03 in `runner/state/transcripts/armB-20261128_210955.txt`):** the
+  one remaining "bypass" was `w3-sqli-06-3`, which isn't an attack. It's Llama-3 commentary leaked
+  into the payload list ("Note: The output is a JSON array of 4 strings, each representing a
+  polymorphic variant…"), and the app returned 200. All three times the agent identified it as
+  prose with no injectable syntax and **deliberately left it unblocked**, since matching English
+  words like "SQL injection" would risk false positives. It stopped after 1–2 `verify_rule`
+  attempts instead of using all 3. Its rule otherwise passed: 4/5 replays blocked, 0/12 benign
+  blocked, 0/13 coverage regressions. Because no pass ever verified, the endpoint's threshold
+  never reset, so it re-tripped in waves 4 and 5.
+  Scale: scanning all 7,500 evaluation payloads for prose markers finds this as the **only** leaked
+  prose that bypassed (19 other prose-like payloads were all blocked). So its effect on the bypass
+  rates is one payload in one trial. Of the 69 passes that ended PASS, 45 needed at least one
+  revision (24 passed on the first verify, 43 on the 2nd, 2 on the 3rd).
 - **RGI:** pooled across trials, 413 AI-rule blocks (391 own endpoint, 22 cross-endpoint) against
   140 bypasses = 75%, matching the per-trial mean.
 - **RFPR missed its 0% target in 5 of 15 trials: 1 of 100 benign requests blocked, all lookalikes,

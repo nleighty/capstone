@@ -85,10 +85,26 @@ on listening only on loopback. See [`SECURITY.md`](SECURITY.md) before running i
 
 ## How this was built
 
-The code was written with AI assistance, mainly Claude Code. I set the direction and made the
-design decisions; the reasoning behind them is recorded in `docs/`. After the build sprints, I ran
-a dedicated code-review sprint: I walked the whole system from concept down to individual lines,
-and that review found and fixed real bugs. The notes are in
+### AI acknowledgement
+
+Written in the recommended format from the UWW Libraries guide
+([Acknowledge Generative AI Use](https://libguides.uww.edu/AI/acknowledge-ai)):
+
+- I acknowledge the use of Claude Code (https://claude.com/claude-code) to write, debug, review and
+  document the software for this project. Its output was used in the project's code and
+  documentation.
+- I acknowledge the use of Gemini (https://gemini.google.com) for the initial system design. Its
+  output was used as a starting point for the architecture.
+- Prompts are not listed: there were too many across the project to list meaningfully. The
+  standing instructions Claude Code worked under are in [`CLAUDE.md`](CLAUDE.md) (see below).
+- Not covered by this statement: the Llama-3 attacker and the Claude defender agent are the system
+  under study, described at the top of this README.
+
+### How the work was split
+
+I set the direction and made the design decisions; the reasoning behind them is recorded in
+`docs/`. After the build sprints, I ran a dedicated code-review sprint: I walked the whole system
+from concept down to individual lines, and that review found and fixed real bugs. The notes are in
 [`docs/code-review/`](docs/code-review/). [`CLAUDE.md`](CLAUDE.md) is the AI assistant's working
 instructions file: project context, conventions and documentation rules carried between sessions.
 I kept it in the repo because it's part of how the work was done.
