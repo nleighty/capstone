@@ -98,6 +98,49 @@ The student is now editing the deck by hand in PowerPoint (optionally with Claud
 Claude Code are targeted edits to the `.pptx`. `powerpoint-addin-context.md` is the brief to paste
 into Claude in PowerPoint: the fixed numbers, the wording caveats, and the design rules.
 
+### Cue-card speaker notes (2026-12-04, v3)
+
+A rehearsal of v2 took ~20 min to reach the demo, against a ~7.5 min budget. The v2 notes were
+full paragraphs, too long to glance at mid-talk. `Capstone_Presentation_DRAFT_v3.pptx` is v2 with
+**only the speaker notes on slides 1–16 replaced**. Slide content is unchanged (verified by
+diffing every slide's text). Slides 17–21 keep their notes.
+
+The new notes use this format:
+- A bold timing line ("⏱ 1:00 · done by 3:00").
+- 4–7 cue bullets at 18 pt. Each starts with an ANCHOR, a word or number visible on the slide.
+- A smaller "IF ASKED" section, not to be said unprompted.
+
+Time budget:
+
+| Section | Time | Running clock |
+|---|---|---|
+| Slides 1–9 | 7:30 | ends at 7:30 |
+| Demo | 15:00 | ends at 22:30 |
+| Slides 11–16 | 5:15 | ends at 27:45 |
+
+That leaves ~2 min of slack. The script that wrote the notes was a one-off and isn't kept;
+edit the notes by hand from here on. The v2 file holds the old long-form notes if you want any
+of that wording back.
+
+**Architecture diagram fix (2026-12-05):** the "Attack harness" box is now **"Test harness"**
+(subtitle "attack → defend → score"). It has a white fill and a near-black border, and its own
+entry in the key. Reason: `attacker-pipeline/harness/` drives the whole experiment. It fires the
+waves, starts the agent after each wave (`defender.py`) and scores the run (RFPR, run folder).
+Coloring it as part of the attack path was misleading. That slide's notes were updated to match.
+
+**Slides 4 and 5 merged (2026-12-05, v5):** the guardrails slide ("MCP is the tool layer; the
+guardrails are in code") is gone. Its points now sit on the defense-cycle slide:
+- Step ② says code (not Claude) checks the threshold and assigns the endpoint's rule ID.
+- Step ④ says the agent has write access to its one assigned rule only (own file, ID 1000000+;
+  CRS never edited).
+- Test → reload → verify is already the order of steps ④–⑤.
+- The loopback-only point was dropped as not needed for the talk. It's still on the trust-model
+  backup slide.
+
+The rest of the old slide's notes moved to the merged slide's IF ASKED section. Later "done by"
+times are 0:30 earlier. The hand-edited deck now lives outside the repo (OneDrive). Copy the
+latest version into this folder before committing.
+
 ## Source material in this folder
 
 - `example-rules-armC-20261129_144503.conf`: the two rules the agent wrote in arm C's last trial

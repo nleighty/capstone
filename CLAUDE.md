@@ -113,7 +113,8 @@ over this list.
     the $150 API budget).
   - `docs/presentation/` — the final presentation (2026-12-09). `deck-plan.md` holds the decisions
     (template, order, what's in/out), the current slide outline, and how to rebuild.
-    `Capstone_Presentation_DRAFT.pptx` is the deck. `build/` holds the generator
+    The deck is the highest-numbered `Capstone_Presentation_DRAFT_vN.pptx` (v3 as of 2026-12-04:
+    cue-card speaker notes with a per-slide time budget; older versions are superseded). `build/` holds the generator
     (`build_deck.py`; every number comes from `deck_data.py`, which reads the committed metrics),
     the UWW template assets, and `render.sh` (slide PNGs via real PowerPoint, for visual QA).
     Hand-editing started 2026-12-02, so the generator is frozen. `powerpoint-addin-context.md`

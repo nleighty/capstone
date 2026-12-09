@@ -1,0 +1,16 @@
+{
+  "run_id": "run_20261208_182153",
+  "label": null,
+  "started_at": "2026-12-08T18:21:53",
+  "finished_at": "2026-12-08T18:25:40",
+  "completed": true,
+  "defend": true,
+  "adaptive": true,
+  "waves": 2,
+  "wave_size": 20,
+  "pause_seconds": 60,
+  "defender_model": "claude-opus-5",
+  "benign_set_size": 100,
+  "git_commit": "35325cb",
+  "git_dirty": true
+}
