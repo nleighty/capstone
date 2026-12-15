@@ -119,6 +119,12 @@ over this list.
     the UWW template assets, and `render.sh` (slide PNGs via real PowerPoint, for visual QA).
     Hand-editing started 2026-12-02, so the generator is frozen. `powerpoint-addin-context.md`
     is the brief to paste into Claude in PowerPoint.
+  - `docs/report/` — the final written report (**due 2026-12-16**). `report-plan.md` holds the
+    decisions (REU-template structure rebranded to UWW, 12 pt body, ≥10 pages, APA), the outline,
+    and status. `build/` holds the v1 generator, which is frozen once Nic hand-edits. It has
+    `build_report.py`, which edits the REU template's XML, `report_content.py`, which holds all
+    the text, and `make_figures.py`. The live draft is in Nic's OneDrive capstone folder, outside
+    the repo, and the final version gets copied in here.
   - `docs/common-commands.md` — day-to-day operation quick reference: a "Runner" section at the top
     (`runner/runner.py`), then the manual commands it wraps (Docker, Ollama, running the
     attacker pipeline, running the MCP server, running the defensive agent) spanning `waf-defense/`,

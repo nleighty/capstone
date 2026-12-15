@@ -323,7 +323,7 @@ blocked example(s)`.
 | Bypass rate, whole run | 24.3% ± 1.7 | 8.9% ± 1.6 | **12.3% ± 1.9** (8.4–15.2%) | p = 0.0007 | p = 0.0014 |
 | Last wave (w5) bypass rate | 20.0% ± 1.4 | 2.5% ± 1.8 | **7.6% ± 4.5** (2–14%) | p = 0.0003 | p = 0.007 |
 | α, mean wave-to-wave | −0.02 ± 0.08 | −0.21 ± 0.39 | 0.54 ± 1.11 | p = 0.51 | p = 0.063 |
-| α, wave 1 → wave 5 | −0.17 ± 0.30 | −0.90 ± 0.07 | −0.70 ± 0.18 | (descriptive) | (descriptive) |
+| α, wave 1 → wave 5 | −0.17 ± 0.30 | −0.90 ± 0.07 | −0.70 ± 0.17 | (descriptive) | (descriptive) |
 | MTTM | — | 112 s ± 23 | 116 s ± 28 (81–168 s) | — | p = 0.80 |
 | RGI | — | 75% ± 10 | 70% ± 7 (58–79%) | — | p = 0.13 |
 | RGI cross-endpoint share | — | 5% ± 6 | 13% ± 9 | — | (descriptive) |

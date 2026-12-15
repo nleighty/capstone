@@ -118,3 +118,23 @@ Showed the post-review progress: live re-check, adaptive attacker (`run.py --ada
 - **First draft of the presentation due 2026-12-04** (advisor meeting).
 - **Report:** ideally done by 2026-12-04 too, but it can be finished after the presentation. The
   presentation takes priority.
+
+## 2026-12-09 — Final presentation
+
+Gave the final presentation (deck: `docs/presentation/Capstone_Presentation_v6.pptx`; the hand-edited
+live copy is in OneDrive). **Report due 2026-12-16.**
+
+**Faculty question: validating LLM output on both sides.** Could more validation make sure what each
+model outputs (firewall rules, attack syntax) is accurate and functional?
+- **Defender:** already validated. `verify_rule` replays recorded bypasses plus a benign set against
+  the live WAF (FAIL → revise → PASS), and `nginx -t` runs before every reload.
+- **Attacker:** weaker. It only has the JSON repair/fallback parser and the degenerate-variant filter
+  (`attacker-pipeline/core/mutate.py`, `_parse_variants`, `_is_valid_variant`). Nothing checks that
+  a variant is still a working SQLi/XSS payload, so a bypass could be a payload that no longer attacks
+  anything.
+- **Nic's answer at the time:** validation matters more on the defense, since a bad rule can block
+  real users or leave a hole. A bad attacker output generally costs only a failed attack.
+- **For the report:** discuss this under limitations/future work. One example is checking that the
+  payload still works against the unprotected Juice Shop, bypassing the WAF (for example, did the
+  SQLi tautology still log in?). That would tell real bypasses apart from payloads that only got past
+  the WAF because they no longer attack anything.
